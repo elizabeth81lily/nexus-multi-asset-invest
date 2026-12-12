@@ -155,8 +155,8 @@
         </div>
 
         <!-- Auth Buttons -->
-        <button onclick="openAuthModal('login')" class="text-sm font-medium text-slate-300 hover:text-white px-3.5 py-1.5 rounded-full hover:bg-slate-800/60 transition">Log In</button>
-        <button onclick="openAuthModal('signup')" class="text-sm font-semibold bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white px-5 py-1.5 rounded-full shadow-lg shadow-brand-500/25 hover:shadow-cyan-400/30 transition-all hover:scale-[1.02] active:scale-95">Sign Up</button>
+        <a href="auth.html?mode=login" class="text-sm font-medium text-slate-300 hover:text-white px-3.5 py-1.5 rounded-full hover:bg-slate-800/60 transition">Log In</a>
+        <a href="auth.html?mode=signup" class="text-sm font-semibold bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white px-5 py-1.5 rounded-full shadow-lg shadow-brand-500/25 hover:shadow-cyan-400/30 transition-all hover:scale-[1.02] active:scale-95">Sign Up</a>
       </div>
     </div>
   </header>
@@ -198,10 +198,10 @@
 
           <!-- Call to Action Buttons -->
           <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
-            <button onclick="openAuthModal('signup')" class="group flex items-center gap-2 bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-brand-600/30 hover:shadow-cyan-400/40 transition-all hover:-translate-y-0.5">
+            <a href="auth.html?mode=signup" class="group flex items-center gap-2 bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-brand-600/30 hover:shadow-cyan-400/40 transition-all hover:-translate-y-0.5">
               <span>Create Free Account</span>
               <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
-            </button>
+            </a>
             <a href="#market-charts" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-sm px-6 py-3 rounded-xl transition hover:border-slate-500">
               <i data-lucide="bar-chart-2" class="w-4 h-4 text-cyan-400"></i>
               <span>Explore Markets</span>
@@ -753,9 +753,6 @@
                 <p class="font-bold text-white leading-tight">${item.id}</p>
                 <p class="text-[10px] text-slate-400 truncate max-w-[70px]">${item.name}</p>
               </div>
-            </div>
-            <div class="col-span-4 text-right font-mono font-semibold text-slate-200">
-              $${item.price.toLocaleString(undefined, {minimumFractionDigits: 2})}
             </div>
             <div class="col-span-3 text-right font-mono font-bold ${colorClass}">
               ${sign}${item.change}%
