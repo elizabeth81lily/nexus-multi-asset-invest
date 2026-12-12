@@ -202,10 +202,6 @@
               <span>Create Free Account</span>
               <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
             </a>
-            <a href="#market-charts" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-sm px-6 py-3 rounded-xl transition hover:border-slate-500">
-              <i data-lucide="bar-chart-2" class="w-4 h-4 text-cyan-400"></i>
-              <span>Explore Markets</span>
-            </a>
           </div>
 
           <!-- Micro Features Grid -->
@@ -309,14 +305,14 @@
           </div>
         </div>
 
-        <!-- Hero Right Side Watchlist Widget -->
+        <!-- Hero Right Side Asset Categories Widget -->
         <div class="lg:col-span-3">
           <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 shadow-xl backdrop-blur-md">
             
-            <!-- Watchlist Header Tabs -->
+            <!-- Asset Category Tabs -->
             <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
               <div class="flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
-                <button id="hero-tab-watchlist" onclick="filterWatchlistCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow-sm">Watchlist</button>
+                
                 <button id="hero-tab-stocks" onclick="filterWatchlistCategory('stocks')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Stocks</button>
                 <button id="hero-tab-commodities" onclick="filterWatchlistCategory('commodities')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Commodities</button>
                 <button id="hero-tab-crypto" onclick="filterWatchlistCategory('crypto')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Crypto</button>
@@ -714,13 +710,13 @@
     };
 
     // Render Watchlist Widget in Hero Section
-    let currentWatchlistCategory = 'all';
+    let currentWatchlistCategory = 'stocks';
 
     function filterWatchlistCategory(category) {
       currentWatchlistCategory = category;
-      const activeTab = category === 'all' ? 'watchlist' : category;
+      const activeTab = category;
 
-      ['watchlist', 'stocks', 'commodities', 'crypto'].forEach(tab => {
+      ['stocks', 'commodities', 'crypto'].forEach(tab => {
         const button = document.getElementById(`hero-tab-${tab}`);
         button.className = tab === activeTab
           ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow-sm'
@@ -736,7 +732,7 @@
 
       const widgetTickers = ['AAPL', 'TSLA', 'GOLD', 'OIL', 'BTC', 'ETH'].filter(sym => {
         const item = ASSETS.find(asset => asset.id === sym);
-        return currentWatchlistCategory === 'all' || item.category === currentWatchlistCategory;
+        return item.category === currentWatchlistCategory;
       });
       
       container.innerHTML = widgetTickers.map(sym => {
