@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Multi Asset & Investment</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+              glow: '#00f0ff',
+            },
+            darkBg: '#090d16',
+            darkCard: '#111827',
+            darkBorder: '#1f293d',
+            accentGreen: '#10b981',
+            accentRed: '#ef4444',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 3s infinite alternate',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%': { boxShadow: '0 0 15px rgba(59, 130, 246, 0.2)' },
+              '100%': { boxShadow: '0 0 35px rgba(0, 240, 255, 0.4)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #060911;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Glowing border utilities */
+    .glow-box-blue {
+      box-shadow: 0 0 25px -5px rgba(37, 99, 235, 0.25);
+    }
+    .glow-text {
+      text-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-50 bg-[#070b14]/90 backdrop-blur-md border-b border-gray-800/80 px-4 lg:px-8 py-3 transition-all duration-300">
+    <div class="max-w-[1600px] mx-auto flex items-center justify-between gap-4">
+      
+      <!-- Logo & Brand Name -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-500 to-cyan-400 flex items-center justify-center p-0.5 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-[#070b14] rounded-[10px] flex items-center justify-center">
+            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20L12 4L20 20"></path>
+              <path d="M8 12h8"></path>
+              <circle cx="12" cy="4" r="2" fill="currentColor"></circle>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-100 to-slate-400">Nexus</span>
+          <span class="text-[10px] font-medium tracking-widest text-slate-400 uppercase -mt-1">Multi Asset & Investment</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium text-slate-300">
+        <a href="#markets" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">Markets</a>
+        <div class="relative group">
+          <button class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition flex items-center gap-1">
+            Trade <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-70"></i>
+          </button>
+          <div class="absolute left-0 top-full hidden group-hover:block w-48 pt-2">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-2 shadow-2xl space-y-1 text-xs">
+              <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">Spot Trading</a>
+              <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-[#3b82f6] font-medium">Margin 100x</a>
+              <a href="#" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white">Options & OTC</a>
+            </div>
+          </div>
+        </div>
+        <a href="#futures" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">Futures</a>
+        <a href="#education" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">Education</a>
+        <a href="#about" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">About Us</a>
+        <a href="#contact" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-slate-800/60 transition">Contact</a>
+      </nav>
+
+      <!-- Search & Auth Controls -->
+      <div class="flex items-center gap-3">
+        <!-- Search Bar -->
+        <div class="relative hidden sm:block w-48 md:w-56 lg:w-64">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input type="text" id="market-search" placeholder="Search markets..." class="w-full bg-slate-900/80 text-sm text-slate-200 placeholder-slate-500 pl-9 pr-3 py-1.5 rounded-full border border-slate-800 focus:outline-none focus:border-brand-500 transition" />
+        </div>
+
+        <!-- Auth Buttons -->
+        <button onclick="openAuthModal('login')" class="text-sm font-medium text-slate-300 hover:text-white px-3.5 py-1.5 rounded-full hover:bg-slate-800/60 transition">Log In</button>
+        <button onclick="openAuthModal('signup')" class="text-sm font-semibold bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white px-5 py-1.5 rounded-full shadow-lg shadow-brand-500/25 hover:shadow-cyan-400/30 transition-all hover:scale-[1.02] active:scale-95">Sign Up</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-[1600px] mx-auto px-4 lg:px-8 py-6 space-y-6 flex-1 w-full">
+
+    <!-- HERO SECTION CONTAINER CARD -->
+    <div class="relative rounded-3xl bg-gradient-to-b from-[#0e1628] to-[#0a0f1d] border border-slate-800/90 p-5 md:p-8 overflow-hidden shadow-2xl glow-box-blue">
+      <!-- Glow Accents background -->
+      <div class="absolute -top-32 -left-32 w-96 h-96 bg-brand-600/15 rounded-full blur-[100px] pointer-events-none"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-cyan-900/10 via-transparent to-transparent pointer-events-none"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        
+        <!-- Hero Left Column -->
+        <div class="lg:col-span-5 space-y-6 text-center lg:text-left">
+          
+          <!-- Category Badges Tag Pill -->
+          <div class="inline-flex items-center gap-2 bg-slate-900/90 border border-slate-700/60 px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-300">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span class="flex items-center gap-1.5"><i data-lucide="trending-up" class="w-3.5 h-3.5 text-cyan-400"></i> Trade Stocks</span>
+            <span class="text-slate-600">•</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="coins" class="w-3.5 h-3.5 text-amber-400"></i> Commodities</span>
+            <span class="text-slate-600">•</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="bitcoin" class="w-3.5 h-3.5 text-purple-400"></i> Crypto</span>
+          </div>
+
+          <!-- Main Headline -->
+          <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-none sm:leading-tight">
+            Your Gateway to <br />
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-brand-400 to-blue-500 glow-text">Global Markets</span>
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="text-sm md:text-base text-slate-400 font-normal leading-relaxed max-w-xl mx-auto lg:mx-0">
+            Trade stocks, commodities and cryptocurrencies — all in one powerful platform. Advanced tools, real-time data and low fees to help you trade smarter, faster and with confidence.
+          </p>
+
+          <!-- Call to Action Buttons -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+            <button onclick="openAuthModal('signup')" class="group flex items-center gap-2 bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-brand-600/30 hover:shadow-cyan-400/40 transition-all hover:-translate-y-0.5">
+              <span>Create Free Account</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            <a href="#market-charts" class="flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700 font-medium text-sm px-6 py-3 rounded-xl transition hover:border-slate-500">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-cyan-400"></i>
+              <span>Explore Markets</span>
+            </a>
+          </div>
+
+          <!-- Micro Features Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-800/80">
+            <div class="flex items-start gap-2 text-left">
+              <div class="p-1.5 rounded-lg bg-brand-500/10 text-cyan-400 mt-0.5"><i data-lucide="line-chart" class="w-4 h-4"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-white">Real-Time</p>
+                <p class="text-[10px] text-slate-400">Charts & Analysis</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2 text-left">
+              <div class="p-1.5 rounded-lg bg-brand-500/10 text-brand-400 mt-0.5"><i data-lucide="percent" class="w-4 h-4"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-white">Low Trading Fees</p>
+                <p class="text-[10px] text-slate-400">& Tight Spreads</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2 text-left">
+              <div class="p-1.5 rounded-lg bg-brand-500/10 text-emerald-400 mt-0.5"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-white">Secure Platform</p>
+                <p class="text-[10px] text-slate-400">Bank-Grade Tech</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-2 text-left">
+              <div class="p-1.5 rounded-lg bg-brand-500/10 text-purple-400 mt-0.5"><i data-lucide="headphones" class="w-4 h-4"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-white">24/7 Support</p>
+                <p class="text-[10px] text-slate-400">Dedicated Team</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Hero Center/Background Graphic Render (3D Trading Composition Canvas/SVG) -->
+        <div class="lg:col-span-4 relative flex items-center justify-center py-6 min-h-[300px]">
+          <div class="relative w-full max-w-sm aspect-square flex items-center justify-center animate-float">
+            <!-- Background Candlestick Neon Graphic -->
+            <svg class="absolute inset-0 w-full h-full opacity-40 filter blur-[1px]" viewBox="0 0 300 300">
+              <path d="M20 200 L60 160 L100 190 L150 110 L200 130 L260 40" fill="none" stroke="#00f0ff" stroke-width="3" />
+              <path d="M20 240 L80 180 L140 220 L210 130 L280 80" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4" />
+            </svg>
+
+            <!-- Rendered 3D Composite Graphic SVG -->
+            <div class="relative z-10 w-full h-full p-4 flex items-center justify-center">
+              <svg viewBox="0 0 400 400" class="w-full h-full drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]">
+                <!-- Glowing Aura -->
+                <circle cx="200" cy="200" r="140" fill="url(#hero-glow)" opacity="0.6"/>
+                
+                <!-- Stock Bull SVG Graphic (Stylized charging bull outline) -->
+                <path d="M 110,170 C 130,130 170,110 210,120 C 230,100 270,90 290,110 C 280,125 270,135 250,140 C 280,165 295,200 270,230 C 240,260 190,250 160,230 C 140,240 120,230 110,210 C 90,200 95,185 110,170 Z" fill="url(#bull-grad)" opacity="0.85"/>
+                
+                <!-- Gold Bars -->
+                <polygon points="170,260 250,260 230,285 150,285" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.5" />
+                <polygon points="250,260 275,240 255,240 230,285" fill="#d97706" />
+                <polygon points="120,285 200,285 180,310 100,310" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5" />
+                
+                <!-- Oil Barrel -->
+                <g transform="translate(250, 180) scale(0.6)">
+                  <ellipse cx="40" cy="20" rx="40" ry="15" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+                  <rect x="0" y="20" width="80" height="70" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+                  <ellipse cx="40" cy="90" rx="40" ry="15" fill="#0f172a" stroke="#475569" stroke-width="2" />
+                  <text x="40" y="60" text-anchor="middle" fill="#f8fafc" font-weight="bold" font-size="22">OIL</text>
+                </g>
+
+                <!-- Bitcoin Token (Physical Coin Graphic) -->
+                <g transform="translate(210, 220) scale(0.75)" class="drop-shadow-lg">
+                  <circle cx="40" cy="40" r="38" fill="url(#btc-grad)" stroke="#fef08a" stroke-width="2"/>
+                  <circle cx="40" cy="40" r="32" fill="none" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6,3"/>
+                  <path d="M34 22 h10 c5,0 8,3 8,7 c0,3 -2,6 -5,7 c4,1 6,4 6,8 c0,5 -4,8 -10,8 h-9 M38 18 v30 M44 18 v30" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Ethereum Gem Token -->
+                <g transform="translate(100, 210) scale(0.7)" class="drop-shadow-lg">
+                  <circle cx="40" cy="40" r="36" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.5"/>
+                  <polygon points="40,12 62,42 40,54 18,42" fill="#6366f1" opacity="0.9" />
+                  <polygon points="40,12 40,54 62,42" fill="#818cf8" />
+                  <polygon points="40,56 62,44 40,70 18,44" fill="#4338ca" opacity="0.8" />
+                </g>
+
+                <!-- Gradients -->
+                <defs>
+                  <radialGradient id="hero-glow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.8"/>
+                    <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="bull-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00f0ff"/>
+                    <stop offset="50%" stop-color="#3b82f6"/>
+                    <stop offset="100%" stop-color="#1e1b4b"/>
+                  </linearGradient>
+                  <linearGradient id="btc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fbbf24"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Right Side Watchlist Widget -->
+        <div class="lg:col-span-3">
+          <div class="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 shadow-xl backdrop-blur-md">
+            
+            <!-- Watchlist Header Tabs -->
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+              <div class="flex items-center gap-1.5 overflow-x-auto text-xs font-medium">
+                <button id="hero-tab-watchlist" onclick="filterWatchlistCategory('all')" class="px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow-sm">Watchlist</button>
+                <button id="hero-tab-stocks" onclick="filterWatchlistCategory('stocks')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Stocks</button>
+                <button id="hero-tab-commodities" onclick="filterWatchlistCategory('commodities')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Commodities</button>
+                <button id="hero-tab-crypto" onclick="filterWatchlistCategory('crypto')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">Crypto</button>
+              </div>
+            </div>
+
+            <!-- Ticker Table Header -->
+            <div class="grid grid-cols-12 text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-2 mb-2">
+              <span class="col-span-5">Symbol</span>
+              <span class="col-span-4 text-right">Price</span>
+              <span class="col-span-3 text-right">24h</span>
+            </div>
+
+            <!-- Live Ticker List -->
+            <div id="hero-watchlist-list" class="space-y-1 text-xs">
+              <!-- Dynamically Populated Widget Items -->
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- LOWER GRID SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- CARD 1: MARKET CHARTS SECTION (8 COLS) -->
+      <div id="market-charts" class="lg:col-span-8 bg-slate-900/80 rounded-2xl border border-slate-800 p-5 shadow-xl flex flex-col justify-between">
+        
+        <!-- Top Chart Header & Controls -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <h2 class="text-xl font-bold text-white tracking-tight flex items-center gap-2">
+              <i data-lucide="line-chart" class="w-5 h-5 text-cyan-400"></i> Market Charts
+            </h2>
+            <!-- Asset Category Pills -->
+            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+              <button onclick="filterCategory('stocks')" id="cat-stocks" class="px-3 py-1 rounded-lg bg-brand-600 text-white font-semibold transition">Stocks</button>
+              <button onclick="filterCategory('commodities')" id="cat-commodities" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Commodities</button>
+              <button onclick="filterCategory('crypto')" id="cat-crypto" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Crypto</button>
+            </div>
+          </div>
+
+          <!-- Timeframe Selector -->
+          <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium self-start sm:self-auto">
+            <button onclick="setTimeframe('1D')" class="tf-btn px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-400 font-semibold">1D</button>
+            <button onclick="setTimeframe('1W')" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1W</button>
+            <button onclick="setTimeframe('1M')" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1M</button>
+            <button onclick="setTimeframe('3M')" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">3M</button>
+            <button onclick="setTimeframe('1Y')" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">1Y</button>
+            <button onclick="setTimeframe('ALL')" class="tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white">ALL</button>
+          </div>
+        </div>
+
+        <!-- Selected Asset Banner & Chart Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 my-4 flex-1">
+          
+          <!-- Chart Canvas Area (9 cols on MD) -->
+          <div class="md:col-span-8 flex flex-col justify-between bg-slate-950/60 rounded-xl p-4 border border-slate-800/80">
+            <!-- Asset Header Summary -->
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-3">
+                <div id="chart-asset-icon" class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg font-bold text-white shadow">
+                  
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 id="chart-symbol" class="text-lg font-bold text-white">AAPL</h3>
+                    <span id="chart-name" class="text-xs text-slate-400">Apple Inc.</span>
+                  </div>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span id="chart-price" class="text-xl font-extrabold text-white">$175.50</span>
+                    <span id="chart-change" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 flex items-center gap-0.5">
+                      <i data-lucide="trending-up" class="w-3 h-3"></i> +1.21%
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Realtime Live Indicator -->
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-[11px] font-medium text-slate-400">Live Market Feed</span>
+              </div>
+            </div>
+
+            <!-- HTML5 Interactive Candlestick Canvas -->
+            <div class="relative w-full h-[260px] mt-2">
+              <canvas id="marketChartCanvas" class="w-full h-full cursor-crosshair rounded-lg"></canvas>
+              <!-- Hover tooltip info box -->
+              <div id="chartTooltip" class="absolute hidden pointer-events-none bg-slate-900/95 border border-slate-700 text-[11px] p-2 rounded-lg shadow-xl text-slate-200 z-20 backdrop-blur-md">
+                <div id="tooltipDate" class="font-medium text-slate-400 mb-1">14:30</div>
+                <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 font-mono">
+                  <span>Open: <span id="tooltipOpen" class="text-white">174.20</span></span>
+                  <span>High: <span id="tooltipHigh" class="text-white">176.10</span></span>
+                  <span>Low: <span id="tooltipLow" class="text-white">173.80</span></span>
+                  <span>Close: <span id="tooltipClose" class="text-white">175.50</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Asset Switcher List (4 cols on MD) -->
+          <div class="md:col-span-4 space-y-2 overflow-y-auto max-h-[340px] pr-1">
+            <p class="text-xs font-semibold text-slate-400 px-1 uppercase tracking-wider">Select Asset</p>
+            <div id="asset-selector-list" class="space-y-1.5">
+              <!-- Dynamically populated clickable assets -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: 2 CARDS STACKED (4 COLS) -->
+      <div class="lg:col-span-4 space-y-6 flex flex-col justify-between">
+        
+        <!-- CARD 2: TRADE ANYTIME, ANYWHERE -->
+        <div class="bg-gradient-to-br from-slate-900 to-[#0c1427] rounded-2xl border border-slate-800 p-5 shadow-xl relative overflow-hidden flex flex-col justify-between">
+          <div class="space-y-3 relative z-10">
+            <h3 class="text-xl font-extrabold text-white tracking-tight">Trade Anytime, Anywhere</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Get the best trading experience with our powerful web and mobile platforms. Fast order execution, real-time sync, and institutional liquidity.
+            </p>
+
+            <button onclick="openAuthModal('signup')" class="inline-flex items-center gap-2 bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 text-white font-semibold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-brand-600/25 transition">
+              <span>Start Trading</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Platform Options Badges -->
+            <div class="flex items-center gap-2 pt-2">
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-medium text-slate-300">
+                <i data-lucide="monitor" class="w-3.5 h-3.5 text-cyan-400"></i> Web Platform
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-medium text-slate-300">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 text-brand-400"></i> iOS App
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-medium text-slate-300">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i> Android App
+              </span>
+            </div>
+          </div>
+
+          <!-- Multi Device Graphic Render -->
+          <div class="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-center">
+            <div class="relative w-full h-32 bg-slate-950/80 rounded-xl border border-slate-800 flex items-center justify-center p-2 overflow-hidden group">
+              <!-- Mock Desktop Dashboard Window -->
+              <div class="w-44 h-24 bg-slate-900 border border-slate-700 rounded-lg shadow-2xl p-2 space-y-1 transform group-hover:scale-105 transition duration-300">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-1">
+                  <div class="flex gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                  </div>
+                  <span class="text-[8px] text-slate-500 font-mono">nexus-trader.v2</span>
+                </div>
+                <div class="h-12 bg-slate-950 rounded flex items-center justify-center">
+                  <svg class="w-full h-full p-1" viewBox="0 0 100 40">
+                    <path d="M0 30 Q 25 10, 50 25 T 100 5" fill="none" stroke="#00f0ff" stroke-width="2"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Mock Smartphone Screen overlay -->
+              <div class="absolute right-4 bottom-1 w-14 h-24 bg-slate-900 border-2 border-slate-700 rounded-xl shadow-2xl p-1 flex flex-col justify-between transform rotate-6 group-hover:rotate-0 transition duration-300">
+                <div class="w-4 h-1 bg-slate-700 rounded-full mx-auto"></div>
+                <div class="flex-1 my-1 bg-slate-950 rounded p-1 flex flex-col justify-around">
+                  <div class="h-1 bg-cyan-400 rounded w-3/4"></div>
+                  <div class="h-1 bg-emerald-400 rounded w-1/2"></div>
+                  <div class="h-1 bg-slate-700 rounded w-full"></div>
+                </div>
+                <div class="w-2 h-2 rounded-full border border-slate-600 mx-auto"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CARD 3: CUSTOMER SUPPORT -->
+        <div id="contact" class="bg-slate-900/80 rounded-2xl border border-slate-800 p-5 shadow-xl space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="p-2.5 rounded-xl bg-brand-500/10 text-cyan-400 border border-brand-500/20">
+              <i data-lucide="headphones" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">Customer Support</h3>
+              <p class="text-xs text-slate-400">We're here to help you 24/7 with any questions or issues.</p>
+            </div>
+          </div>
+
+          <!-- Support Channels -->
+          <div class="space-y-2 text-xs">
+            <!-- Live Chat -->
+            <button onclick="toggleChatWindow()" class="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-brand-500/50 hover:bg-slate-800/50 transition group text-left">
+              <div class="flex items-center gap-3">
+                <i data-lucide="message-square" class="w-4 h-4 text-cyan-400"></i>
+                <div>
+                  <div class="font-semibold text-white">Live Chat</div>
+                  <div class="text-[10px] text-slate-400">Get instant support (Avg. response 1m)</div>
+                </div>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <!-- Email Support -->
+            <a href="mailto:support@nexusmultiasset.com" class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-brand-500/50 hover:bg-slate-800/50 transition group">
+              <div class="flex items-center gap-3">
+                <i data-lucide="mail" class="w-4 h-4 text-brand-400"></i>
+                <div>
+                  <div class="font-semibold text-white">Email Support</div>
+                  <div class="text-[10px] text-slate-400">support@nexusmultiasset.com</div>
+                </div>
+              </div>
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-500"></i>
+            </a>
+
+          </div>
+
+          <button onclick="toggleChatWindow()" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold py-2.5 rounded-xl border border-slate-700 transition">
+            <span>Contact Support</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER SECTION -->
+  <footer class="bg-[#050810] border-t border-slate-800/80 pt-10 pb-8 px-4 lg:px-8 mt-12 text-slate-400 text-xs">
+    <div class="max-w-[1600px] mx-auto space-y-8">
+      
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-800/80 pb-8">
+        <!-- Footer Left Branding -->
+        <div class="flex flex-col items-center md:items-start gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M4 20L12 4L20 20"></path>
+                <path d="M8 12h8"></path>
+              </svg>
+            </div>
+            <span class="font-extrabold text-base text-white tracking-tight">Nexus Multi Asset & Investment</span>
+          </div>
+          <p class="text-slate-500 text-xs">Stocks, Commodities, Crypto, One Platform.</p>
+        </div>
+
+        <!-- Footer Nav Links -->
+        <div class="flex flex-wrap items-center justify-center gap-6 font-medium text-slate-300">
+          <a href="#markets" class="hover:text-cyan-400 transition">Markets</a>
+          <a href="#" class="hover:text-cyan-400 transition">Trading</a>
+          <a href="#futures" class="hover:text-cyan-400 transition">Futures</a>
+          <a href="#education" class="hover:text-cyan-400 transition">Education</a>
+          <a href="#about" class="hover:text-cyan-400 transition">About Us</a>
+          <a href="#contact" class="hover:text-cyan-400 transition">Contact</a>
+        </div>
+      </div>
+
+      <!-- Bottom Bar: Socials + Language + Copyright -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-slate-500 text-[11px]">
+        
+        <!-- Social Icons -->
+        <div class="flex items-center gap-4">
+          <a href="#" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 hover:text-white flex items-center justify-center border border-slate-800 transition" title="X (Twitter)"><i data-lucide="twitter" class="w-3.5 h-3.5"></i></a>
+          <a href="#" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 hover:text-white flex items-center justify-center border border-slate-800 transition" title="Facebook"><i data-lucide="facebook" class="w-3.5 h-3.5"></i></a>
+          <a href="#" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 hover:text-white flex items-center justify-center border border-slate-800 transition" title="Instagram"><i data-lucide="instagram" class="w-3.5 h-3.5"></i></a>
+          <a href="#" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 hover:text-white flex items-center justify-center border border-slate-800 transition" title="YouTube"><i data-lucide="youtube" class="w-3.5 h-3.5"></i></a>
+          <a href="#" class="w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 hover:text-white flex items-center justify-center border border-slate-800 transition" title="LinkedIn"><i data-lucide="linkedin" class="w-3.5 h-3.5"></i></a>
+        </div>
+
+        <!-- Copyright -->
+        <div class="text-center sm:text-left">
+          &copy; <span id="copyright-year">2026</span> Nexus Multi Asset & Investment. All rights reserved.
+        </div>
+
+        <!-- Language Dropdown -->
+        <div class="relative">
+          <select class="bg-slate-900 text-slate-300 border border-slate-800 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-slate-700">
+            <option value="en">English (US)</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL (LOGIN / SIGNUP) -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm transition-opacity">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative space-y-5">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="text-center space-y-1">
+        <h3 id="modalTitle" class="text-2xl font-bold text-white">Create Account</h3>
+        <p class="text-xs text-slate-400">Join over 1M traders worldwide on Nexus.</p>
+      </div>
+
+      <form id="landingAuthForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input id="landingAuthEmail" type="email" autocomplete="email" required placeholder="trader@nexus.com" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input id="landingAuthPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="••••••••••••" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-brand-500" />
+        </div>
+
+        <button id="landingAuthSubmit" type="submit" class="w-full bg-gradient-to-r from-brand-600 to-cyan-500 text-white font-semibold py-2.5 rounded-xl text-sm shadow-lg shadow-brand-500/25 hover:from-brand-500 hover:to-cyan-400 transition">
+          Continue
+        </button>
+      </form>
+      <p id="landingAuthStatus" class="text-xs text-slate-400" role="status" aria-live="polite"></p>
+
+      <div class="text-center text-xs text-slate-500">
+        By continuing, you agree to Nexus's <a href="#" class="text-cyan-400 underline">Terms of Service</a> & <a href="#" class="text-cyan-400 underline">Privacy Policy</a>.
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING LIVE CHAT SUPPORT WIDGET -->
+  <div id="chatWidget" class="fixed bottom-5 right-5 z-40 hidden w-80 sm:w-96 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col h-[400px]">
+    <div class="bg-slate-950 p-3.5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="relative">
+          <div class="w-8 h-8 rounded-full bg-brand-600 flex items-center justify-center font-bold text-xs text-white">N</div>
+          <span class="w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-950 rounded-full absolute bottom-0 right-0"></span>
+        </div>
+        <div>
+          <p class="text-xs font-bold text-white">Nexus Live Support</p>
+          <p class="text-[10px] text-slate-400">Online 24/7</p>
+        </div>
+      </div>
+      <button onclick="toggleChatWindow()" class="text-slate-400 hover:text-white p-1">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Chat Messages list -->
+    <div id="chatMessages" class="flex-1 p-3 overflow-y-auto space-y-3 text-xs">
+      <div class="bg-slate-800/80 rounded-xl p-3 max-w-[85%] text-slate-200">
+        Hello! 👋 Welcome to Nexus Multi Asset. How can we help your trading experience today?
+      </div>
+    </div>
+
+    <!-- Chat Input -->
+    <form onsubmit="sendChatMessage(event)" class="p-2 border-t border-slate-800 bg-slate-950 flex gap-2">
+      <input type="text" id="chatInput" placeholder="Type a message..." class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500" />
+      <button type="submit" class="bg-brand-600 hover:bg-brand-500 text-white p-2 rounded-xl">
+        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- APPLICATION LOGIC & INTERACTIVITY JS -->
+  <script>
+    // Asset Master Database
+    const ASSETS = [
+      { id: 'AAPL', name: 'Apple Inc.', category: 'stocks', icon: '', price: 175.50, change: 1.21, history: [170, 171.2, 169.8, 172.5, 174.1, 173.9, 175.5] },
+      { id: 'TSLA', name: 'Tesla Inc.', category: 'stocks', icon: '⚡️', price: 248.30, change: -0.45, history: [255, 252, 249, 250, 247, 248.3] },
+      { id: 'MSFT', name: 'Microsoft Corp.', category: 'stocks', icon: '❖', price: 420.17, change: 0.72, history: [415, 417, 418, 416, 419, 420.17] },
+      { id: 'GOOGL', name: 'Alphabet Inc.', category: 'stocks', icon: 'G', price: 162.48, change: 1.34, history: [159, 160, 161.5, 160.8, 162.48] },
+      { id: 'AMZN', name: 'Amazon.com Inc.', category: 'stocks', icon: 'a', price: 189.32, change: 2.66, history: [182, 184, 186, 187.5, 189.32] },
+      { id: 'GOLD', name: 'Crude Gold Spot', category: 'commodities', icon: '🥇', price: 2955.10, change: -0.32, history: [2970, 2965, 2960, 2950, 2955.10] },
+      { id: 'OIL', name: 'Crude Oil WTI', category: 'commodities', icon: '🛢', price: 72.41, change: 0.68, history: [71.0, 71.5, 72.0, 71.8, 72.41] },
+      { id: 'BTC', name: 'Bitcoin', category: 'crypto', icon: '₿', price: 68452.32, change: 2.54, history: [66000, 67200, 66800, 67900, 68452.32] },
+      { id: 'ETH', name: 'Ethereum', category: 'crypto', icon: 'Ξ', price: 3482.17, change: 1.82, history: [3400, 3420, 3410, 3450, 3482.17] }
+    ];
+
+    let currentActiveAsset = ASSETS[0];
+    let currentCategory = 'stocks';
+    let currentTF = '1D';
+
+    // Canvas Chart State
+    let canvas, ctx;
+
+    window.onload = function() {
+      lucide.createIcons();
+      initWatchlistWidget();
+      initAssetSelectorList();
+      initCanvasChart();
+      startRealtimeTickers();
+      
+      // Responsive Canvas resize handler
+      window.addEventListener('resize', drawChart);
+    };
+
+    // Render Watchlist Widget in Hero Section
+    let currentWatchlistCategory = 'all';
+
+    function filterWatchlistCategory(category) {
+      currentWatchlistCategory = category;
+      const activeTab = category === 'all' ? 'watchlist' : category;
+
+      ['watchlist', 'stocks', 'commodities', 'crypto'].forEach(tab => {
+        const button = document.getElementById(`hero-tab-${tab}`);
+        button.className = tab === activeTab
+          ? 'px-2.5 py-1 rounded-lg bg-brand-600 text-white shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition';
+      });
+
+      initWatchlistWidget();
+    }
+
+    function initWatchlistWidget() {
+      const container = document.getElementById('hero-watchlist-list');
+      if (!container) return;
+
+      const widgetTickers = ['AAPL', 'TSLA', 'GOLD', 'OIL', 'BTC', 'ETH'].filter(sym => {
+        const item = ASSETS.find(asset => asset.id === sym);
+        return currentWatchlistCategory === 'all' || item.category === currentWatchlistCategory;
+      });
+      
+      container.innerHTML = widgetTickers.map(sym => {
+        const item = ASSETS.find(a => a.id === sym);
+        const isPos = item.change >= 0;
+        const colorClass = isPos ? 'text-emerald-400' : 'text-rose-400';
+        const sign = isPos ? '+' : '';
+
+        return `
+          <div onclick="selectAsset('${item.id}')" class="grid grid-cols-12 items-center p-2 rounded-xl hover:bg-slate-800/60 cursor-pointer transition border border-transparent hover:border-slate-800">
+            <div class="col-span-5 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center font-bold text-xs text-white">${item.icon}</span>
+              <div>
+                <p class="font-bold text-white leading-tight">${item.id}</p>
+                <p class="text-[10px] text-slate-400 truncate max-w-[70px]">${item.name}</p>
+              </div>
+            </div>
+            <div class="col-span-4 text-right font-mono font-semibold text-slate-200">
+              $${item.price.toLocaleString(undefined, {minimumFractionDigits: 2})}
+            </div>
+            <div class="col-span-3 text-right font-mono font-bold ${colorClass}">
+              ${sign}${item.change}%
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Filter Asset list by Category Pills
+    function filterCategory(cat) {
+      currentCategory = cat;
+      ['stocks', 'commodities', 'crypto'].forEach(c => {
+        const btn = document.getElementById(`cat-${c}`);
+        if (c === cat) {
+          btn.className = 'px-3 py-1 rounded-lg bg-brand-600 text-white font-semibold transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white transition';
+        }
+      });
+      initAssetSelectorList();
+    }
+
+    // Populate Side Asset Switcher Box
+    function initAssetSelectorList() {
+      const container = document.getElementById('asset-selector-list');
+      if (!container) return;
+
+      const filtered = ASSETS.filter(a => currentCategory === 'all' || a.category === currentCategory);
+
+      container.innerHTML = filtered.map(item => {
+        const isSelected = item.id === currentActiveAsset.id;
+        const activeBg = isSelected ? 'bg-slate-800 border-brand-500/60' : 'bg-slate-950/60 border-slate-800 hover:border-slate-700';
+        const isPos = item.change >= 0;
+
+        return `
+          <div onclick="selectAsset('${item.id}')" class="p-2.5 rounded-xl border ${activeBg} cursor-pointer transition flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-xs text-white">${item.icon}</span>
+              <div>
+                <p class="font-bold text-xs text-white">${item.id}</p>
+                <p class="text-[10px] text-slate-400">${item.name}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-mono font-bold text-white">$${item.price.toLocaleString(undefined, {minimumFractionDigits: 2})}</p>
+              <p class="text-[10px] font-mono font-bold ${isPos ? 'text-emerald-400' : 'text-rose-400'}">${isPos ? '+' : ''}${item.change}%</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Select Active Asset to Update Main Chart
+    function selectAsset(symbol) {
+      const asset = ASSETS.find(a => a.id === symbol);
+      if (!asset) return;
+
+      currentActiveAsset = asset;
+      document.getElementById('chart-asset-icon').innerText = asset.icon;
+      document.getElementById('chart-symbol').innerText = asset.id;
+      document.getElementById('chart-name').innerText = asset.name;
+      document.getElementById('chart-price').innerText = `$${asset.price.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+
+      const changeEl = document.getElementById('chart-change');
+      const isPos = asset.change >= 0;
+      changeEl.className = `text-xs font-semibold px-2 py-0.5 rounded-md flex items-center gap-0.5 ${isPos ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`;
+      changeEl.innerHTML = `<i data-lucide="${isPos ? 'trending-up' : 'trending-down'}" class="w-3 h-3"></i> ${isPos ? '+' : ''}${asset.change}%`;
+
+      lucide.createIcons();
+      initAssetSelectorList();
+      drawChart();
+    }
+
+    // Timeframe Selector Click Handler
+    function setTimeframe(tf) {
+      currentTF = tf;
+      document.querySelectorAll('.tf-btn').forEach(btn => {
+        if (btn.innerText === tf) {
+          btn.className = 'tf-btn px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-400 font-semibold';
+        } else {
+          btn.className = 'tf-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white';
+        }
+      });
+      drawChart();
+    }
+
+    // HTML5 Canvas Candlestick & Volume Renderer
+    function initCanvasChart() {
+      canvas = document.getElementById('marketChartCanvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+
+      // Mouse move listener for hover crosshair
+      canvas.addEventListener('mousemove', handleChartHover);
+      canvas.addEventListener('mouseleave', () => {
+        document.getElementById('chartTooltip').classList.add('hidden');
+        drawChart();
+      });
+
+      drawChart();
+    }
+
+    function drawChart(hoverIdx = -1) {
+      if (!canvas || !ctx) return;
+
+      // Handle High DPI displays
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const width = rect.width;
+      const height = rect.height;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // Generate synthetic candle dataset for demo visualization
+      const candlesCount = 35;
+      const basePrice = currentActiveAsset.price;
+      const candles = [];
+      
+      let seed = basePrice * 0.96;
+      for (let i = 0; i < candlesCount; i++) {
+        const open = seed + (Math.random() - 0.48) * (basePrice * 0.015);
+        const close = open + (Math.random() - 0.47) * (basePrice * 0.02);
+        const high = Math.max(open, close) + Math.random() * (basePrice * 0.008);
+        const low = Math.min(open, close) - Math.random() * (basePrice * 0.008);
+        const volume = Math.random() * 80 + 20;
+        candles.push({ open, high, low, close, volume });
+        seed = close;
+      }
+
+      // Ensure last candle matches active asset price
+      candles[candlesCount - 1].close = basePrice;
+
+      // Find Min / Max Price range
+      let minP = Math.min(...candles.map(c => c.low));
+      let maxP = Math.max(...candles.map(c => c.high));
+      const pricePadding = (maxP - minP) * 0.1 || 1;
+      minP -= pricePadding;
+      maxP += pricePadding;
+
+      const chartHeight = height - 40; // reserve space for volume/time
+      const candleWidth = width / candlesCount;
+
+      // Draw Grid Lines & Price Labels
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      const gridRows = 5;
+      for (let i = 0; i <= gridRows; i++) {
+        const y = (chartHeight / gridRows) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+
+        const pVal = maxP - (i / gridRows) * (maxP - minP);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px Inter';
+        ctx.fillText(pVal.toFixed(2), width - 45, y - 4);
+      }
+
+      // Render Candlesticks and Volume Bars
+      candles.forEach((c, i) => {
+        const x = i * candleWidth + candleWidth / 2;
+        const openY = chartHeight - ((c.open - minP) / (maxP - minP)) * chartHeight;
+        const closeY = chartHeight - ((c.close - minP) / (maxP - minP)) * chartHeight;
+        const highY = chartHeight - ((c.high - minP) / (maxP - minP)) * chartHeight;
+        const lowY = chartHeight - ((c.low - minP) / (maxP - minP)) * chartHeight;
+
+        const isBullish = c.close >= c.open;
+        const color = isBullish ? '#10b981' : '#ef4444';
+
+        // High/Low Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x, highY);
+        ctx.lineTo(x, lowY);
+        ctx.stroke();
+
+        // Candle Body
+        const bodyY = Math.min(openY, closeY);
+        const bodyH = Math.max(Math.abs(openY - closeY), 2);
+        ctx.fillStyle = color;
+        ctx.fillRect(x - candleWidth * 0.35, bodyY, candleWidth * 0.7, bodyH);
+
+        // Bottom Volume Bar
+        const volH = (c.volume / 100) * 30;
+        ctx.fillStyle = isBullish ? 'rgba(16, 185, 129, 0.25)' : 'rgba(239, 68, 68, 0.25)';
+        ctx.fillRect(x - candleWidth * 0.35, height - volH, candleWidth * 0.7, volH);
+      });
+
+      // Hover Crosshairs
+      if (hoverIdx >= 0 && hoverIdx < candlesCount) {
+        const hX = hoverIdx * candleWidth + candleWidth / 2;
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(hX, 0);
+        ctx.lineTo(hX, height);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    function handleChartHover(e) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const candleWidth = rect.width / 35;
+      const idx = Math.floor(x / candleWidth);
+
+      drawChart(idx);
+
+      // Show Tooltip
+      const tooltip = document.getElementById('chartTooltip');
+      if (tooltip && idx >= 0 && idx < 35) {
+        tooltip.classList.remove('hidden');
+        tooltip.style.left = `${Math.min(x + 10, rect.width - 140)}px`;
+        tooltip.style.top = `20px`;
+
+        const cur = currentActiveAsset.price;
+        document.getElementById('tooltipOpen').innerText = (cur * 0.99).toFixed(2);
+        document.getElementById('tooltipHigh').innerText = (cur * 1.01).toFixed(2);
+        document.getElementById('tooltipLow').innerText = (cur * 0.985).toFixed(2);
+        document.getElementById('tooltipClose').innerText = cur.toFixed(2);
+      }
+    }
+
+    // Simulated Dynamic Realtime Price Updates
+    function startRealtimeTickers() {
+      setInterval(() => {
+        ASSETS.forEach(asset => {
+          const delta = (Math.random() - 0.49) * (asset.price * 0.003);
+          asset.price = Math.max(0.01, asset.price + delta);
+        });
+
+        // Refresh UI components with updated prices
+        initWatchlistWidget();
+        initAssetSelectorList();
+        
+        // Update Active Chart Header Price dynamically
+        document.getElementById('chart-price').innerText = `$${currentActiveAsset.price.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
+      }, 2500);
+    }
+
+    let landingAuthMode = 'signup';
+
+    // Modal Controls
+    function openAuthModal(mode) {
+      landingAuthMode = mode === 'login' ? 'login' : 'signup';
+      const isLogin = landingAuthMode === 'login';
+      document.getElementById('modalTitle').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+      document.getElementById('landingAuthSubmit').textContent = isLogin ? 'Sign In' : 'Continue';
+      document.getElementById('landingAuthPassword').autocomplete = isLogin ? 'current-password' : 'new-password';
+      setLandingAuthStatus('');
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    function setLandingAuthStatus(message, isError = false) {
+      const status = document.getElementById('landingAuthStatus');
+      status.textContent = message;
+      status.classList.toggle('text-rose-300', isError);
+      status.classList.toggle('text-slate-400', !isError);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const submit = document.getElementById('landingAuthSubmit');
+      const email = document.getElementById('landingAuthEmail').value.trim();
+      const password = document.getElementById('landingAuthPassword').value;
+      if (!email || !password) {
+        setLandingAuthStatus('Enter your email and password.', true);
+        return;
+      }
+
+      submit.disabled = true;
+      try {
+        setLandingAuthStatus(landingAuthMode === 'signup' ? 'Creating your account…' : 'Signing in…');
+        const isSignUp = landingAuthMode === 'signup';
+        const response = await fetch(isSignUp ? '/api/auth/sign-up/email' : '/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            email,
+            password,
+            ...(isSignUp ? { name: email.split('@')[0] } : {})
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Authentication request failed.');
+
+        document.getElementById('landingAuthPassword').value = '';
+        const destination = isSignUp ? 'onboarding.html' : 'dashboard.html';
+        window.location.assign(new URL(destination, window.location.href).href);
+      } catch (error) {
+        setLandingAuthStatus(`Authentication failed: ${error.message}`, true);
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    const authRedirectReason = new URLSearchParams(window.location.search).get('auth');
+    if (authRedirectReason === 'required' || authRedirectReason === 'unavailable') {
+      openAuthModal('login');
+      setLandingAuthStatus(
+        authRedirectReason === 'required'
+          ? 'Please log in to access the member dashboard.'
+          : 'The authentication service is unavailable. Please try again later.',
+        authRedirectReason === 'unavailable'
+      );
+    }
+
+    // Live Chat Support Controls
+    function toggleChatWindow() {
+      const widget = document.getElementById('chatWidget');
+      widget.classList.toggle('hidden');
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const msgContainer = document.getElementById('chatMessages');
+      
+      // User Message
+      const userMsg = document.createElement('div');
+      userMsg.className = 'bg-brand-600 text-white rounded-xl p-3 max-w-[85%] ml-auto text-xs';
+      userMsg.innerText = text;
+      msgContainer.appendChild(userMsg);
+      input.value = '';
+
+      // Auto Bot Response
+      setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'bg-slate-800/80 text-slate-200 rounded-xl p-3 max-w-[85%] text-xs';
+        botMsg.innerText = 'Thanks for reaching out! A Nexus support specialist will connect with you shortly.';
+        msgContainer.appendChild(botMsg);
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }, 1000);
+
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+  </script>
+</body>
+</html>

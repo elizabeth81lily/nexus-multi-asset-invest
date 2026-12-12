@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070c1e">
+  <title>Sign in | Nexus</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#050914',
+              900: '#070c1e',
+              850: '#0a1026',
+              800: '#0c152d',
+              750: '#101b3a',
+              700: '#142247',
+            },
+            accent: {
+              blue: '#0066ff',
+              cyan: '#00d2ff',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070c1e;
+      color: #e2e8f0;
+    }
+
+    .auth-panel {
+      display: none;
+    }
+
+    #login-tab:checked ~ .auth-panels #login-panel,
+    #signup-tab:checked ~ .auth-panels #signup-panel {
+      display: block;
+    }
+
+    #login-tab:checked ~ .auth-tabs label[for="login-tab"],
+    #signup-tab:checked ~ .auth-tabs label[for="signup-tab"] {
+      background: rgba(0, 102, 255, 0.18);
+      border-color: rgba(0, 210, 255, 0.35);
+      color: #fff;
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-accent-blue selection:text-white">
+  <main class="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
+    <div class="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-accent-blue/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-48 -right-32 h-96 w-96 rounded-full bg-accent-cyan/10 blur-3xl"></div>
+
+    <div class="relative w-full max-w-md">
+      <a href="index.html" class="mb-8 flex items-center justify-center gap-3" aria-label="Nexus home">
+        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-accent-blue to-accent-cyan shadow-lg shadow-accent-blue/30">
+          <i data-lucide="layers" class="h-6 w-6 text-white" aria-hidden="true"></i>
+        </span>
+        <span class="flex flex-col">
+          <span class="text-xl font-extrabold tracking-tight text-white">Nexus</span>
+          <span class="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">Multi Asset &amp; Investment</span>
+        </span>
+      </a>
+
+      <section class="rounded-3xl border border-white/10 bg-navy-900/90 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8" aria-labelledby="auth-heading">
+        <div class="mb-6 text-center">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-cyan">Welcome to Nexus</p>
+          <h1 id="auth-heading" class="mt-2 text-2xl font-bold text-white">Your account</h1>
+          <p class="mt-2 text-sm text-slate-400">Sign in or create an account to continue.</p>
+        </div>
+
+        <fieldset id="account-access-options">
+          <legend class="sr-only">Choose an account action</legend>
+          <input class="sr-only" type="radio" name="auth-tab" id="login-tab" checked>
+          <input class="sr-only" type="radio" name="auth-tab" id="signup-tab">
+
+          <div class="auth-tabs mb-6 grid grid-cols-2 gap-2 rounded-xl border border-white/5 bg-navy-950/70 p-1.5">
+            <label for="login-tab" class="cursor-pointer rounded-lg border border-transparent px-4 py-2.5 text-center text-sm font-semibold text-slate-400 transition-colors hover:text-white">Login</label>
+            <label for="signup-tab" class="cursor-pointer rounded-lg border border-transparent px-4 py-2.5 text-center text-sm font-semibold text-slate-400 transition-colors hover:text-white">Sign Up</label>
+          </div>
+
+          <div class="auth-panels">
+            <form id="login-panel" class="auth-panel space-y-4" aria-label="Login form">
+              <div>
+                <label for="login-email" class="mb-1.5 block text-xs font-semibold text-slate-300">Email address</label>
+                <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+              </div>
+              <div>
+                <label for="login-password" class="mb-1.5 block text-xs font-semibold text-slate-300">Password</label>
+                <div class="relative">
+                  <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+                  <button type="button" data-password-toggle="login-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-white">
+                    <svg data-eye-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <a href="#forgot-password" class="text-xs font-medium text-accent-cyan hover:text-white">Forgot password?</a>
+              </div>
+              <button type="button" id="login-submit-button" class="w-full rounded-xl bg-gradient-to-r from-accent-blue to-accent-cyan px-4 py-3 text-sm font-bold text-white shadow-lg shadow-accent-blue/20 transition hover:brightness-110">Log In</button>
+            </form>
+
+            <form id="signup-panel" class="auth-panel space-y-4" aria-label="Sign up form">
+              <div>
+                <label for="signup-name" class="mb-1.5 block text-xs font-semibold text-slate-300">Full name</label>
+                <input id="signup-name" name="full_name" type="text" autocomplete="name" placeholder="Your name" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+              </div>
+              <div>
+                <label for="signup-email" class="mb-1.5 block text-xs font-semibold text-slate-300">Email address</label>
+                <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+              </div>
+              <div>
+                <label for="signup-country-code" class="mb-1.5 block text-xs font-semibold text-slate-300">Country code</label>
+                <input id="signup-country-code" name="country_code" type="text" inputmode="tel" autocomplete="tel-country-code" pattern="\+[1-9][0-9]{0,3}" maxlength="5" placeholder="+1" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+              </div>
+              <div>
+                <label for="signup-phone" class="mb-1.5 block text-xs font-semibold text-slate-300">Phone number</label>
+                <input id="signup-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Your phone number" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+              </div>
+              <div>
+                <label for="signup-investment-goal" class="mb-1.5 block text-xs font-semibold text-slate-300">Investment goal</label>
+                <select id="signup-investment-goal" name="investment_goal" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-slate-300 outline-none transition focus:border-accent-cyan" required>
+                  <option value="" selected disabled>Select your primary goal</option>
+                  <option value="wealth_growth">Wealth Growth</option>
+                  <option value="passive_income">Passive Income</option>
+                  <option value="trading">Trading</option>
+                  <option value="capital_preservation">Capital Preservation</option>
+                </select>
+              </div>
+              <div>
+                <label for="signup-password" class="mb-1.5 block text-xs font-semibold text-slate-300">Password</label>
+                <div class="relative">
+                  <input id="signup-password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Create a password" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+                  <button type="button" data-password-toggle="signup-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-white">
+                    <svg data-eye-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label for="signup-confirm-password" class="mb-1.5 block text-xs font-semibold text-slate-300">Confirm password</label>
+                <div class="relative">
+                  <input id="signup-confirm-password" name="confirm_password" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter your password" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+                  <button type="button" data-password-toggle="signup-confirm-password" aria-label="Show password" aria-pressed="false" class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-white">
+                    <svg data-eye-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" id="signup-submit-button" class="w-full rounded-xl bg-gradient-to-r from-accent-blue to-accent-cyan px-4 py-3 text-sm font-bold text-white shadow-lg shadow-accent-blue/20 transition hover:brightness-110">Create Account</button>
+            </form>
+          </div>
+        </fieldset>
+
+        <form id="kyc-upload-form" class="hidden space-y-4" aria-label="Identity verification documents">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-cyan">Step 2 · Identity verification</p>
+            <h2 class="mt-2 text-xl font-bold text-white">Submit your documents</h2>
+            <p class="mt-2 text-xs leading-relaxed text-slate-400">Upload clear images. Your documents are stored privately and are only available to you and authorized reviewers.</p>
+          </div>
+          <div>
+            <label for="kyc-document-type" class="mb-1.5 block text-xs font-semibold text-slate-300">Document type</label>
+            <select id="kyc-document-type" name="document_type" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-slate-300 outline-none transition focus:border-accent-cyan" required>
+              <option value="national_id">National ID</option>
+              <option value="passport">Passport</option>
+              <option value="drivers_license">Driver's License</option>
+            </select>
+          </div>
+          <div>
+            <label for="kyc-front-file" class="mb-1.5 block text-xs font-semibold text-slate-300">Front Side</label>
+            <input id="kyc-front-file" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-800 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-navy-750">
+            <img id="kyc-front-preview" alt="Front side preview" class="mt-3 hidden max-h-40 rounded-xl border border-white/10 object-contain">
+          </div>
+          <div id="kyc-back-field">
+            <label for="kyc-back-file" class="mb-1.5 block text-xs font-semibold text-slate-300">Back Side</label>
+            <input id="kyc-back-file" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-800 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-navy-750">
+            <img id="kyc-back-preview" alt="Back side preview" class="mt-3 hidden max-h-40 rounded-xl border border-white/10 object-contain">
+          </div>
+          <div>
+            <label for="kyc-selfie-file" class="mb-1.5 block text-xs font-semibold text-slate-300">Selfie holding document</label>
+            <input id="kyc-selfie-file" type="file" accept="image/jpeg,image/png,image/webp" required class="block w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-800 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-navy-750">
+            <img id="kyc-selfie-preview" alt="Selfie holding document preview" class="mt-3 hidden max-h-40 rounded-xl border border-white/10 object-contain">
+          </div>
+          <p class="text-[10px] leading-relaxed text-slate-500">JPEG, PNG, or WebP images up to 5 MB each. Passport holders do not need to submit a back side.</p>
+          <button id="kyc-submit-button" type="submit" class="w-full rounded-xl bg-gradient-to-r from-accent-blue to-accent-cyan px-4 py-3 text-sm font-bold text-white shadow-lg shadow-accent-blue/20 transition hover:brightness-110">Submit for Verification</button>
+        </form>
+
+        <details id="forgot-password" class="mt-5 rounded-xl border border-white/10 bg-navy-950/40 p-4">
+          <summary class="cursor-pointer list-none text-center text-xs font-semibold text-slate-300 hover:text-white">
+            Forgot Password
+          </summary>
+          <form class="mt-4 space-y-3" aria-label="Password recovery form">
+            <p class="text-xs leading-relaxed text-slate-400">Enter your email address to request a password reset.</p>
+            <div>
+              <label for="recovery-email" class="mb-1.5 block text-xs font-semibold text-slate-300">Email address</label>
+              <input id="recovery-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full rounded-xl border border-white/10 bg-navy-950 px-3.5 py-3 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-accent-cyan" required>
+            </div>
+            <button type="button" class="w-full rounded-xl border border-white/10 bg-navy-800 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-accent-cyan/40 hover:text-white">Request Password Reset</button>
+          </form>
+        </details>
+
+        <p class="mt-6 text-center text-[11px] leading-relaxed text-slate-500">Sign in or create an account with your Nexus credentials.</p>
+      </section>
+
+      <p class="mt-6 text-center text-xs text-slate-500">
+        <a href="index.html" class="text-slate-400 transition hover:text-white">Back to Nexus</a>
+      </p>
+    </div>
+  </main>
+  <script>
+    const supabaseUrl = 'https://uilpemudvsuopkedtzdt.supabase.co';
+    const supabaseAnonKey = 'sb_publishable_wmlHNJRskcQES36c-q_PWg_MsFFNfNU';
+    const authStatus = document.querySelector('[aria-labelledby="auth-heading"] > p:last-of-type');
+    const requestedAuthMode = new URLSearchParams(window.location.search).get('mode');
+    let supabaseClient = null;
+    let activeKycUser = null;
+    const kycPreviewUrls = new Map();
+    const maxKycFileSize = 5 * 1024 * 1024;
+    const kycMimeExtensions = {
+      'image/jpeg': 'jpg',
+      'image/png': 'png',
+      'image/webp': 'webp'
+    };
+
+    function setAuthStatus(message) {
+      authStatus.textContent = message;
+    }
+
+    function showKycStep(user) {
+      activeKycUser = user;
+      document.getElementById('account-access-options').classList.add('hidden');
+      document.getElementById('forgot-password').classList.add('hidden');
+      document.getElementById('kyc-upload-form').classList.remove('hidden');
+      setAuthStatus('Complete identity verification to continue.');
+    }
+
+    function updateKycBackField() {
+      const isPassport = document.getElementById('kyc-document-type').value === 'passport';
+      const backField = document.getElementById('kyc-back-field');
+      const backInput = document.getElementById('kyc-back-file');
+      backField.classList.toggle('hidden', isPassport);
+      backInput.required = !isPassport;
+      backInput.disabled = isPassport;
+      if (isPassport) {
+        backInput.value = '';
+        clearKycPreview(backInput);
+      }
+    }
+
+    function clearKycPreview(input) {
+      const preview = document.getElementById(input.id.replace('-file', '-preview'));
+      const previousUrl = kycPreviewUrls.get(input.id);
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+      kycPreviewUrls.delete(input.id);
+      if (preview) {
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+      }
+    }
+
+    function previewKycFile(input) {
+      clearKycPreview(input);
+      const file = input.files?.[0];
+      if (!file) return;
+      if (!Object.hasOwn(kycMimeExtensions, file.type) || file.size > maxKycFileSize) {
+        input.value = '';
+        setAuthStatus('Choose a JPEG, PNG, or WebP image no larger than 5 MB.');
+        return;
+      }
+      const preview = document.getElementById(input.id.replace('-file', '-preview'));
+      const objectUrl = URL.createObjectURL(file);
+      kycPreviewUrls.set(input.id, objectUrl);
+      preview.src = objectUrl;
+      preview.classList.remove('hidden');
+    }
+
+    function getSupabaseClient() {
+      if (!supabaseUrl || supabaseUrl === 'YOUR_SUPABASE_PROJECT_URL' ||
+          !supabaseAnonKey || supabaseAnonKey === 'YOUR_SUPABASE_ANON_KEY') {
+        throw new Error('Replace the Supabase URL and publishable key placeholders in auth.html.');
+      }
+      if (!window.supabase?.createClient) {
+        throw new Error('The Supabase client library did not load. Check your internet connection and reload.');
+      }
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(supabaseUrl, supabaseAnonKey, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        });
+      }
+      return supabaseClient;
+    }
+
+    async function getUserKycStatus(client, user) {
+      if (!user?.id) throw new Error('Your authenticated account could not be identified.');
+      const { data, error } = await client
+        .from('profiles')
+        .select('kyc_status')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
+      return data.kyc_status;
+    }
+
+    async function routeAuthenticatedUser(client, user) {
+      if (user?.app_metadata?.role === 'admin') {
+        window.location.replace('admin.html');
+        return;
+      }
+      const kycStatus = await getUserKycStatus(client, user);
+      if (kycStatus === 'not_submitted') {
+        showKycStep(user);
+        return;
+      }
+      window.location.replace('dashboard.html');
+    }
+
+    async function handleAuthAction(form, action) {
+      if (!form.reportValidity()) return;
+
+      const button = document.getElementById(action === 'login' ? 'login-submit-button' : 'signup-submit-button');
+      button.disabled = true;
+
+      try {
+        const client = getSupabaseClient();
+        let result;
+        if (action === 'login') {
+          const email = document.getElementById('login-email').value.trim();
+          const password = document.getElementById('login-password').value;
+          setAuthStatus('Signing in…');
+          result = await client.auth.signInWithPassword({ email, password });
+        } else {
+          const fullName = document.getElementById('signup-name').value.trim();
+          const email = document.getElementById('signup-email').value.trim();
+          const countryCode = document.getElementById('signup-country-code').value.trim();
+          const phone = document.getElementById('signup-phone').value.trim();
+          const investmentGoal = document.getElementById('signup-investment-goal').value;
+          const password = document.getElementById('signup-password').value;
+          const confirmPassword = document.getElementById('signup-confirm-password').value;
+          if (password !== confirmPassword) {
+            document.getElementById('signup-confirm-password').setCustomValidity('Passwords do not match.');
+            form.reportValidity();
+            document.getElementById('signup-confirm-password').setCustomValidity('');
+            return;
+          }
+          setAuthStatus('Creating your account…');
+          result = await client.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: fullName,
+                country_code: countryCode,
+                phone,
+                investment_goal: investmentGoal
+              }
+            }
+          });
+        }
+
+        if (result.error) throw result.error;
+        if (action === 'signup' && !result.data.session) {
+          setAuthStatus('Account created. Verify your email, then sign in to complete identity verification.');
+          return;
+        }
+        const user = result.data.user || result.data.session?.user;
+        if (action === 'login') {
+          await routeAuthenticatedUser(client, user);
+          return;
+        }
+        await routeAuthenticatedUser(client, user);
+      } catch (error) {
+        setAuthStatus(`Authentication failed: ${error.message}`);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    const loginForm = document.getElementById('login-panel');
+    const signupForm = document.getElementById('signup-panel');
+    document.getElementById('login-submit-button').addEventListener('click', () => handleAuthAction(loginForm, 'login'));
+    document.getElementById('signup-submit-button').addEventListener('click', () => handleAuthAction(signupForm, 'signup'));
+
+    document.getElementById('kyc-document-type').addEventListener('change', updateKycBackField);
+    document.querySelectorAll('#kyc-upload-form input[type="file"]').forEach(input => {
+      input.addEventListener('change', () => previewKycFile(input));
+    });
+
+    document.getElementById('kyc-upload-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const button = document.getElementById('kyc-submit-button');
+      button.disabled = true;
+      const uploadedPaths = [];
+
+      try {
+        const client = getSupabaseClient();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError) throw sessionError;
+        const user = sessionData.session?.user;
+        if (!user?.id || !activeKycUser || user.id !== activeKycUser.id) {
+          throw new Error('Your active session is unavailable. Sign in again before uploading documents.');
+        }
+
+        const documentType = document.getElementById('kyc-document-type').value;
+        const uploads = [
+          ['front', document.getElementById('kyc-front-file').files[0]],
+          ...(documentType === 'passport' ? [] : [['back', document.getElementById('kyc-back-file').files[0]]]),
+          ['selfie', document.getElementById('kyc-selfie-file').files[0]]
+        ];
+        const paths = { front: null, back: null, selfie: null };
+        setAuthStatus('Uploading your documents securely…');
+
+        for (const [kind, file] of uploads) {
+          if (!file || !Object.hasOwn(kycMimeExtensions, file.type) || file.size > maxKycFileSize) {
+            throw new Error('Each required document must be a JPEG, PNG, or WebP image no larger than 5 MB.');
+          }
+          const path = `${user.id}/${documentType}/${kind}-${crypto.randomUUID()}.${kycMimeExtensions[file.type]}`;
+          const { error } = await client.storage
+            .from('kyc-documents')
+            .upload(path, file, { contentType: file.type, cacheControl: '0', upsert: false });
+          if (error) throw error;
+          paths[kind] = path;
+          uploadedPaths.push(path);
+        }
+
+        setAuthStatus('Submitting your documents for review…');
+        const { error: submissionError } = await client.rpc('submit_kyc_verification', {
+          p_document_type: documentType,
+          p_front_path: paths.front,
+          p_back_path: paths.back,
+          p_selfie_path: paths.selfie
+        });
+        if (submissionError) throw submissionError;
+        window.location.replace('dashboard.html');
+      } catch (error) {
+        if (uploadedPaths.length) {
+          const { error: cleanupError } = await supabaseClient.storage.from('kyc-documents').remove(uploadedPaths);
+          if (cleanupError) console.error('Unable to remove incomplete KYC uploads.', cleanupError);
+        }
+        setAuthStatus(`Verification submission failed: ${error.message}`);
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById('signup-confirm-password').addEventListener('input', event => {
+      event.target.setCustomValidity('');
+    });
+
+    async function restoreAuthenticatedKycFlow() {
+      try {
+        const client = getSupabaseClient();
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (data.session?.user) await routeAuthenticatedUser(client, data.session.user);
+      } catch (error) {
+        setAuthStatus(`Unable to check your verification status: ${error.message}`);
+      }
+    }
+
+    if (requestedAuthMode === 'signup') {
+      document.getElementById('signup-tab').checked = true;
+    } else {
+      document.getElementById('login-tab').checked = true;
+    }
+
+    restoreAuthenticatedKycFlow();
+
+    document.querySelectorAll('[data-password-toggle]').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        const passwordInput = document.getElementById(toggle.dataset.passwordToggle);
+        if (!passwordInput) return;
+        const shouldShow = passwordInput.type === 'password';
+        passwordInput.type = shouldShow ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', String(shouldShow));
+        toggle.setAttribute('aria-label', shouldShow ? 'Hide password' : 'Show password');
+        toggle.innerHTML = shouldShow
+          ? '<svg data-eye-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"></path><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-4 4.9"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 3-.4"></path></svg>'
+          : '<svg data-eye-icon class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+      });
+    });
+  </script>
+</body>
+</html>
