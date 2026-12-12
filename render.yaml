@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: nexus-kyc-api
+    runtime: node
+    rootDir: kyc-backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        value: https://uilpemudvsuopkedtzdt.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: sb_publishable_wmlHNJRskcQES36c-q_PWg_MsFFNfNU
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://nexus-multi-asset-invest.onrender.com

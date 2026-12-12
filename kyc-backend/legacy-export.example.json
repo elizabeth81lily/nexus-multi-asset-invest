@@ -1,0 +1,28 @@
+{
+  "profiles": [
+    {
+      "user_id": "replace-with-supabase-auth-user-uuid",
+      "email": "user@example.com",
+      "full_name": "Example User",
+      "country_code": "+1",
+      "phone": "5550100",
+      "investment_goal": "long_term",
+      "kyc_status": "pending_approval"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "user_id": "replace-with-supabase-auth-user-uuid",
+      "document_type": "drivers_license",
+      "front_path": "replace-with-user-uuid/drivers_license/front-existing-file.jpg",
+      "back_path": "replace-with-user-uuid/drivers_license/back-existing-file.jpg",
+      "selfie_path": "replace-with-user-uuid/drivers_license/selfie-existing-file.jpg",
+      "status": "pending_approval",
+      "submitted_at": "2026-01-01T00:00:00.000Z",
+      "reviewed_at": null,
+      "reviewed_by": null,
+      "rejection_reason": null
+    }
+  ]
+}

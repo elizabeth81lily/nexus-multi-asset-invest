@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070c1e">
+  <title>KYC Review | Nexus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api-config.js"></script>
+  <script src="kyc-api.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            navy: { 950: '#050914', 900: '#070c1e', 850: '#0a1026', 800: '#0c152d' },
+            accent: { blue: '#0066ff', cyan: '#00d2ff' }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-navy-950 text-slate-100">
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-300">Nexus administration</p>
+        <h1 class="mt-2 text-2xl font-bold">KYC review queue</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="dashboard.html" class="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:text-white">Dashboard</a>
+        <button id="refresh-queue" type="button" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500">Refresh</button>
+        <button id="admin-logout" type="button" class="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300 hover:text-white">Log out</button>
+      </div>
+    </header>
+
+    <section class="rounded-2xl border border-white/10 bg-navy-900 p-4 sm:p-6">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p id="queue-status" class="text-sm text-slate-300" role="status" aria-live="polite">Checking administrator access…</p>
+        <label class="flex items-center gap-2 text-sm text-slate-300">
+          Status
+          <select id="queue-filter" class="rounded-lg border border-white/10 bg-navy-950 px-3 py-2 text-sm text-white">
+            <option value="pending_approval">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </label>
+      </div>
+      <div id="application-list" class="space-y-5"></div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://uilpemudvsuopkedtzdt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_wmlHNJRskcQES36c-q_PWg_MsFFNfNU';
+    const statusNode = document.getElementById('queue-status');
+    const listNode = document.getElementById('application-list');
+    const filterNode = document.getElementById('queue-filter');
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    function addText(parent, tag, className, value) {
+      const element = document.createElement(tag);
+      element.className = className;
+      element.textContent = value || '';
+      parent.append(element);
+      return element;
+    }
+
+    async function getAccessToken() {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      if (!data.session?.access_token) {
+        window.location.replace('auth.html?mode=login');
+        throw new Error('Sign in with an administrator account to continue.');
+      }
+      return data.session.access_token;
+    }
+
+    function createDocument(label, url) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-2';
+      addText(wrapper, 'p', 'text-xs font-semibold text-slate-300', label);
+      if (!url) {
+        addText(wrapper, 'p', 'text-xs text-slate-500', 'Not provided');
+        return wrapper;
+      }
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = `${label} document`;
+      image.loading = 'lazy';
+      image.referrerPolicy = 'no-referrer';
+      image.className = 'max-h-72 w-full rounded-lg border border-white/10 bg-black/20 object-contain';
+      wrapper.append(image);
+      return wrapper;
+    }
+
+    function renderApplication(application) {
+      const card = document.createElement('article');
+      card.className = 'rounded-xl border border-white/10 bg-navy-950/70 p-4 sm:p-5';
+      const heading = document.createElement('div');
+      heading.className = 'flex flex-wrap justify-between gap-3';
+      const identity = document.createElement('div');
+      addText(identity, 'h2', 'font-semibold text-white', application.fullName || 'Name not provided');
+      addText(identity, 'p', 'mt-1 break-all text-sm text-slate-400', application.email || application.userId);
+      addText(identity, 'p', 'mt-1 text-xs text-slate-500',
+        `${application.documentType.replaceAll('_', ' ')} · Submitted ${new Date(application.submittedAt).toLocaleString()}`);
+      heading.append(identity);
+      addText(heading, 'span', 'h-fit rounded-full border border-amber-300/20 bg-amber-300/5 px-3 py-1 text-xs text-amber-100',
+        application.status.replaceAll('_', ' '));
+      card.append(heading);
+
+      const documents = document.createElement('div');
+      documents.className = 'mt-5 grid gap-4 md:grid-cols-3';
+      documents.append(
+        createDocument('Front of document', application.documents.front),
+        createDocument('Back of document', application.documents.back),
+        createDocument('Selfie with document', application.documents.selfie)
+      );
+      card.append(documents);
+
+      if (application.status === 'pending_approval') {
+        const actions = document.createElement('div');
+        actions.className = 'mt-5 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row';
+        const reason = document.createElement('input');
+        reason.type = 'text';
+        reason.maxLength = 1000;
+        reason.placeholder = 'Reason required to reject';
+        reason.setAttribute('aria-label', 'Reason for rejection');
+        reason.className = 'min-w-0 flex-1 rounded-lg border border-white/10 bg-navy-900 px-3 py-2 text-sm text-white placeholder:text-slate-500';
+        const reject = document.createElement('button');
+        reject.type = 'button';
+        reject.textContent = 'Reject';
+        reject.className = 'rounded-lg border border-rose-400/30 px-4 py-2 text-sm font-semibold text-rose-200 hover:bg-rose-400/10';
+        reject.addEventListener('click', () => reviewApplication(application.id, 'rejected', reason.value));
+        const approve = document.createElement('button');
+        approve.type = 'button';
+        approve.textContent = 'Approve';
+        approve.className = 'rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500';
+        approve.addEventListener('click', () => reviewApplication(application.id, 'approved'));
+        actions.append(reason, reject, approve);
+        card.append(actions);
+      } else if (application.rejectionReason) {
+        addText(card, 'p', 'mt-4 text-sm text-rose-200', `Rejection reason: ${application.rejectionReason}`);
+      }
+      return card;
+    }
+
+    async function loadQueue() {
+      listNode.replaceChildren();
+      statusNode.textContent = 'Loading KYC applications…';
+      try {
+        const accessToken = await getAccessToken();
+        await window.NexusKycApi.request('/api/admin/session', { accessToken });
+        const { applications } = await window.NexusKycApi.request(
+          `/api/admin/kyc?status=${encodeURIComponent(filterNode.value)}`,
+          { accessToken }
+        );
+        if (!applications.length) {
+          statusNode.textContent = 'No applications in this queue.';
+          return;
+        }
+        applications.forEach(application => listNode.append(renderApplication(application)));
+        statusNode.textContent = `${applications.length} application${applications.length === 1 ? '' : 's'} loaded.`;
+      } catch (error) {
+        statusNode.textContent = error.message;
+      }
+    }
+
+    async function reviewApplication(id, status, rejectionReason = '') {
+      statusNode.textContent = 'Saving review…';
+      try {
+        const accessToken = await getAccessToken();
+        await window.NexusKycApi.request(`/api/admin/kyc/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          accessToken,
+          body: { status, rejectionReason }
+        });
+        statusNode.textContent = `Application ${status}.`;
+        await loadQueue();
+      } catch (error) {
+        statusNode.textContent = error.message;
+      }
+    }
+
+    document.getElementById('refresh-queue').addEventListener('click', loadQueue);
+    document.getElementById('admin-logout').addEventListener('click', async () => {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) statusNode.textContent = `Sign out failed: ${error.message}`;
+      else window.location.replace('auth.html?mode=login');
+    });
+    filterNode.addEventListener('change', loadQueue);
+    loadQueue();
+  </script>
+</body>
+</html>
