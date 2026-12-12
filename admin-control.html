@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Control Panel | Nexus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api-config.js"></script>
+  <script src="admin-api.js"></script>
+  <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{navy:{950:'#050914',900:'#070c1e',800:'#0c152d'},accent:{cyan:'#00d2ff'}}}}};</script>
+</head>
+<body class="min-h-screen bg-navy-950 text-slate-100">
+<main class="mx-auto max-w-[1500px] px-4 py-6 sm:px-6">
+  <header class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+    <div><p class="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-300">Nexus control center</p><h1 class="mt-1 text-2xl font-bold">Administrator Panel</h1><p id="session-status" class="mt-1 text-xs text-slate-400">Checking administrator access…</p></div>
+    <div class="flex gap-2"><a href="dashboard.html" class="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300">Customer dashboard</a><button id="refresh" class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold">Refresh</button><button id="logout" class="rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300">Log out</button></div>
+  </header>
+  <section class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-xl border border-white/10 bg-navy-900 p-4"><p class="text-xs text-slate-400">Pending deposits</p><strong id="deposit-count" class="mt-2 block text-2xl">—</strong></article>
+    <article class="rounded-xl border border-white/10 bg-navy-900 p-4"><p class="text-xs text-slate-400">Pending withdrawals</p><strong id="withdrawal-count" class="mt-2 block text-2xl">—</strong></article>
+    <article class="rounded-xl border border-white/10 bg-navy-900 p-4"><p class="text-xs text-slate-400">Open support tickets</p><strong id="support-count" class="mt-2 block text-2xl">—</strong></article>
+    <article class="rounded-xl border border-white/10 bg-navy-900 p-4"><p class="text-xs text-slate-400">Trading status</p><strong id="trade-status" class="mt-2 block text-xl">—</strong></article>
+  </section>
+  <section class="mt-5 grid gap-5 xl:grid-cols-[1fr_360px]">
+    <div class="space-y-5">
+      <section class="rounded-xl border border-white/10 bg-navy-900">
+        <div class="flex justify-between border-b border-white/10 p-4"><div><h2 class="font-bold">Deposit approvals</h2><p class="text-xs text-slate-400">Verify on-chain before crediting.</p></div><span id="deposit-status" class="text-xs text-slate-400">Loading…</span></div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[880px] text-left text-xs"><thead class="text-slate-400"><tr><th class="p-3">Customer</th><th class="p-3">Amount</th><th class="p-3">Network</th><th class="p-3">Transaction</th><th class="p-3">Submitted</th><th class="p-3">Actions</th></tr></thead><tbody id="deposit-rows" class="divide-y divide-white/5"></tbody></table></div>
+      </section>
+      <section class="rounded-xl border border-white/10 bg-navy-900">
+        <div class="flex justify-between border-b border-white/10 p-4"><div><h2 class="font-bold">Withdrawal approvals</h2><p class="text-xs text-slate-400">Review reserved balance requests.</p></div><span id="withdrawal-status" class="text-xs text-slate-400">Loading…</span></div>
+        <div class="overflow-x-auto"><table class="w-full min-w-[980px] text-left text-xs"><thead class="text-slate-400"><tr><th class="p-3">Customer</th><th class="p-3">Amount</th><th class="p-3">Destination</th><th class="p-3">Network</th><th class="p-3">Status</th><th class="p-3">Actions</th></tr></thead><tbody id="withdrawal-rows" class="divide-y divide-white/5"></tbody></table></div>
+      </section>
+      <section class="rounded-xl border border-white/10 bg-navy-900">
+        <div class="flex justify-between border-b border-white/10 p-4"><div><h2 class="font-bold">Customer support</h2><p class="text-xs text-slate-400">Reply and update request status.</p></div><span id="support-status" class="text-xs text-slate-400">Loading…</span></div>
+        <div id="support-list" class="divide-y divide-white/5"></div>
+      </section>
+    </div>
+    <aside class="space-y-5">
+      <section class="rounded-xl border border-white/10 bg-navy-900 p-4">
+        <h2 class="font-bold">Trade controls</h2><p class="mt-1 text-xs text-slate-400">Stops new customer plan activations when disabled.</p>
+        <label class="mt-4 flex items-center gap-3 text-sm"><input id="trading-enabled" type="checkbox" class="h-4 w-4 accent-cyan-400"> Allow new trades</label>
+        <label class="mt-4 block text-xs text-slate-300">Maximum trade amount (USDT)<input id="trade-limit" type="number" min="1" step="0.01" class="mt-1 w-full rounded-lg border border-white/10 bg-navy-950 px-3 py-2 text-white"></label>
+        <button id="save-trade" class="mt-4 w-full rounded-lg bg-cyan-600 px-3 py-2 text-sm font-semibold">Save trade controls</button><p id="trade-status-text" class="mt-2 text-xs text-slate-400"></p>
+      </section>
+      <section class="rounded-xl border border-white/10 bg-navy-900 p-4"><h2 class="font-bold">Deposit networks</h2><p class="mt-1 text-xs text-slate-400">Only enabled verified addresses appear to customers.</p><div id="network-list" class="mt-4 space-y-3"></div><p id="network-status" class="mt-3 text-xs text-slate-400"></p></section>
+    </aside>
+  </section>
+</main>
+<script>
+const SUPABASE_URL='https://uzwhemlkykjwrlaycecd.supabase.co';
+const SUPABASE_KEY='sb_publishable_ipkMR_vA-AaU38EjYeHX3A_gcEng9Wn';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let token='';
+const escapeHtml=value=>{const n=document.createElement('div');n.textContent=value??'';return n.innerHTML};
+const date=value=>value?new Date(value).toLocaleString():'-';
+const customer=item=>`${escapeHtml(item.profile?.full_name||'Customer')}<br><span class="text-slate-500">${escapeHtml(item.user_id)}</span>`;
+const button=(label,className,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=`rounded px-2 py-1.5 text-[11px] font-semibold ${className}`;b.onclick=handler;return b};
+async function api(path,options={}){return window.NexusAdminApi.request(path,{...options,accessToken:token})}
+async function getToken(){const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session?.access_token){location.replace('auth.html?mode=login');throw new Error('Sign in with the administrator account.')}return data.session.access_token}
+function renderDeposits(items){const pending=items.filter(x=>x.status==='PENDING');depositCount.textContent=pending.length;depositStatus.textContent=`${pending.length} pending`;depositRows.replaceChildren();if(!pending.length){depositRows.innerHTML='<tr><td colspan="6" class="p-4 text-slate-500">No pending deposits.</td></tr>';return}pending.forEach(x=>{const r=document.createElement('tr');r.innerHTML=`<td class="p-3">${customer(x)}</td><td class="p-3 font-semibold">${Number(x.amount_usdt).toFixed(6)} USDT</td><td class="p-3">${escapeHtml(x.network_id)}</td><td class="max-w-72 break-all p-3">${escapeHtml(x.tx_id)}</td><td class="p-3">${date(x.created_at)}</td>`;const c=document.createElement('td');c.className='p-3';c.append(button('Approve','bg-emerald-700',()=>decideDeposit(x.id,'APPROVED')),button('Reject','ml-2 bg-rose-800',()=>decideDeposit(x.id,'REJECTED')));r.append(c);depositRows.append(r)})}
+async function decideDeposit(id,decision){let reason='';if(decision==='REJECTED'){reason=prompt('Reason for rejecting this deposit:')||'';if(!reason.trim())return}else if(!confirm('Approve only after independent on-chain verification. Continue?'))return;try{await api(`/api/admin/deposits/${encodeURIComponent(id)}`,{method:'PATCH',body:{decision,reason}});await load()}catch(e){depositStatus.textContent=e.message}}
+function renderWithdrawals(items){const pending=items.filter(x=>['PENDING','APPROVED','PROCESSING'].includes(x.status));withdrawalCount.textContent=pending.length;withdrawalStatus.textContent=`${pending.length} active`;withdrawalRows.replaceChildren();if(!pending.length){withdrawalRows.innerHTML='<tr><td colspan="6" class="p-4 text-slate-500">No active withdrawals.</td></tr>';return}pending.forEach(x=>{const r=document.createElement('tr');r.innerHTML=`<td class="p-3">${customer(x)}</td><td class="p-3 font-semibold">${Number(x.amount_usdt).toFixed(6)} USDT</td><td class="max-w-72 break-all p-3">${escapeHtml(x.destination_address)}</td><td class="p-3">${escapeHtml(x.network_id)}</td><td class="p-3">${escapeHtml(x.status)}</td>`;const c=document.createElement('td');c.className='p-3';if(x.status==='PENDING')c.append(button('Approve','bg-blue-700',()=>decideWithdrawal(x.id,'APPROVED')),button('Reject','ml-2 bg-rose-800',()=>decideWithdrawal(x.id,'REJECTED')));else c.append(button('Completed','bg-emerald-700',()=>decideWithdrawal(x.id,'COMPLETED')),button('Failed','ml-2 bg-rose-800',()=>decideWithdrawal(x.id,'FAILED')));r.append(c);withdrawalRows.append(r)})}
+async function decideWithdrawal(id,decision){let txHash='',reason='';if(decision==='COMPLETED')txHash=prompt('On-chain transaction hash:')||'';if(['REJECTED','FAILED'].includes(decision))reason=prompt('Reason:')||'';if(decision==='COMPLETED'&&!txHash.trim())return;if(['REJECTED','FAILED'].includes(decision)&&!reason.trim())return;try{await api(`/api/admin/withdrawals/${encodeURIComponent(id)}`,{method:'PATCH',body:{decision,txHash,reason}});await load()}catch(e){withdrawalStatus.textContent=e.message}}
+function renderSupport(items){const open=items.filter(x=>['OPEN','IN_PROGRESS'].includes(x.status));supportCount.textContent=open.length;supportStatus.textContent=`${open.length} active`;supportList.replaceChildren();if(!open.length){supportList.innerHTML='<p class="p-4 text-xs text-slate-500">No active support tickets.</p>';return}open.forEach(x=>{const card=document.createElement('article');card.className='p-4';card.innerHTML=`<div class="flex justify-between gap-2"><div><h3 class="text-sm font-semibold">${escapeHtml(x.subject)}</h3><p class="mt-1 text-[11px] text-slate-400">${customer(x)}</p></div><span class="text-[11px] text-amber-200">${escapeHtml(x.status)}</span></div><p class="mt-3 whitespace-pre-wrap text-xs text-slate-300">${escapeHtml(x.message)}</p>`;const reply=document.createElement('textarea');reply.maxLength=5000;reply.placeholder='Write a customer response…';reply.className='mt-3 min-h-20 w-full rounded-lg border border-white/10 bg-navy-950 p-3 text-xs';const row=document.createElement('div');row.className='mt-3 flex gap-2';const status=document.createElement('select');status.className='rounded-lg border border-white/10 bg-navy-950 px-3 py-2 text-xs';status.innerHTML='<option value="IN_PROGRESS">In progress</option><option value="RESOLVED">Resolved</option><option value="CLOSED">Closed</option>';row.append(status,button('Send reply','bg-blue-700',async()=>{if(!reply.value.trim())return;try{await api(`/api/admin/support/${encodeURIComponent(x.id)}`,{method:'PATCH',body:{status:status.value,reply:reply.value}});await load()}catch(e){supportStatus.textContent=e.message}}));card.append(reply,row);supportList.append(card)})}
+function renderNetworks(items){networkList.replaceChildren();items.forEach(x=>{const card=document.createElement('div');card.className='rounded-lg border border-white/10 p-3';card.innerHTML=`<div class="flex justify-between"><strong class="text-xs">${escapeHtml(x.name)}</strong><span class="text-[10px] ${x.enabled?'text-emerald-300':'text-slate-500'}">${x.enabled?'Enabled':'Disabled'}</span></div>`;const address=document.createElement('input');address.value=x.deposit_address||'';address.placeholder='Deposit address';address.className='mt-2 w-full rounded border border-white/10 bg-navy-950 px-2 py-1.5 text-[11px]';const minimum=document.createElement('input');minimum.type='number';minimum.min='1';minimum.step='0.01';minimum.value=x.minimum_amount_usdt;minimum.className='mt-2 w-full rounded border border-white/10 bg-navy-950 px-2 py-1.5 text-[11px]';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=x.enabled;enabled.className='mr-2 accent-cyan-400';const label=document.createElement('label');label.className='mt-2 block text-[11px]';label.append(enabled,' Enabled');card.append(address,minimum,label,button('Save network','mt-3 w-full bg-slate-700',async()=>{try{await api(`/api/admin/networks/${encodeURIComponent(x.network_id)}`,{method:'PATCH',body:{address:address.value,minimum:minimum.value,enabled:enabled.checked}});networkStatus.textContent=`${x.name} saved.`;await load()}catch(e){networkStatus.textContent=e.message}}));networkList.append(card)})}
+async function load(){const data=await api('/api/admin/overview');renderDeposits(data.deposits);renderWithdrawals(data.withdrawals);renderSupport(data.tickets);renderNetworks(data.networks);tradingEnabled.checked=data.tradeControls?.trading_enabled!==false;tradeLimit.value=data.tradeControls?.max_trade_amount_usdt||100000;tradeStatus.textContent=data.tradeControls?.trading_enabled===false?'Disabled':'Enabled';sessionStatus.textContent='Administrator session verified'}
+saveTrade.onclick=async()=>{try{await api('/api/admin/trade-controls',{method:'PATCH',body:{enabled:tradingEnabled.checked,maximum:tradeLimit.value}});tradeStatusText.textContent='Trade controls saved.';await load()}catch(e){tradeStatusText.textContent=e.message}};
+refresh.onclick=load;logout.onclick=async()=>{await client.auth.signOut();location.replace('auth.html?mode=login')};
+(async()=>{try{token=await getToken();await api('/api/admin/session');await load()}catch(e){sessionStatus.textContent=e.message}})();
+</script>
+</body>
+</html>

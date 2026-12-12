@@ -323,7 +323,7 @@
 
     async function routeAuthenticatedUser(client, user) {
       if (user?.app_metadata?.role === 'admin') {
-        window.location.replace('admin.html');
+        window.location.replace('admin-control.html');
         return;
       }
       const profile = await getUserKycProfile(client, user);

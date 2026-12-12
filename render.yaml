@@ -17,3 +17,17 @@ services:
         sync: false
       - key: CORS_ORIGINS
         value: https://nexus-multi-asset-invest.onrender.com
+  - type: web
+    name: nexus-admin-api
+    runtime: node
+    rootDir: admin-backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: SUPABASE_URL
+        value: https://uzwhemlkykjwrlaycecd.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: sb_publishable_ipkMR_vA-AaU38EjYeHX3A_gcEng9Wn
+      - key: CORS_ORIGINS
+        value: https://nexus-multi-asset-invest.onrender.com

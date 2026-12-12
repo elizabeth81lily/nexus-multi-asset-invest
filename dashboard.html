@@ -4124,6 +4124,7 @@
       }
       await loadDashboardProfile();
       await loadSupabaseAccount();
+      await loadTradeControls();
       if (document.getElementById('deposit-proof-form')) {
         await loadVerifiedDepositNetworks();
         await loadDepositHistory();
@@ -4611,7 +4612,7 @@
             </dl>
             <p id="withdraw-validation" class="text-[10px] text-amber-200 mt-3" aria-live="polite"></p>
             <button type="button" onclick="openWithdrawalConfirmation()" class="mt-4 w-full rounded-lg border border-blue-500/40 bg-blue-500/10 px-3 py-2.5 text-[10px] font-bold text-sky-300 hover:bg-blue-500/20">Review Withdrawal</button>
-            <button type="button" disabled class="mt-2 w-full cursor-not-allowed rounded-lg bg-emerald-500/40 px-3 py-2.5 text-[10px] font-bold text-white">Submit Withdrawal (Unavailable)</button>
+            <button id="withdraw-submit" type="button" disabled class="mt-2 w-full cursor-not-allowed rounded-lg bg-emerald-500/40 px-3 py-2.5 text-[10px] font-bold text-white">Submit Withdrawal (Unavailable)</button>
             <p class="text-[9px] leading-relaxed text-slate-500 mt-3">Network fees may change. Sending to the wrong address or on the wrong network may result in irreversible loss. Never share private keys or seed phrases.</p>
           </section>
           <section class="rounded-xl border border-white/10 bg-navy-950/50 p-4">
@@ -4640,25 +4641,79 @@
 
     async function loadWithdrawalConfiguration() {
       try {
-        const response = await fetch('/api/withdraw/config');
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || `Withdrawal configuration request failed (${response.status}).`);
-        withdrawalConfiguration = data;
-        document.getElementById('withdraw-balance').textContent = data.balanceAvailable ? `${data.availableBalance} USDT` : 'Unavailable';
+        const client = await initializeSupabase();
+        if (!client || !currentSupabaseUser) throw new Error('Sign in to load withdrawal services.');
+        const [{ data: account, error: accountError }, { data: networks, error: networkError }] = await Promise.all([
+          client.from('accounts').select('balance_usdt').eq('user_id', currentSupabaseUser.id).single(),
+          client.from('deposit_networks').select('network_id,name,minimum_amount_usdt').eq('enabled', true).not('verified_at', 'is', null)
+        ]);
+        if (accountError) throw accountError;
+        if (networkError) throw networkError;
+        withdrawalConfiguration = {
+          balanceAvailable: true,
+          availableBalance: Number(account.balance_usdt),
+          historyAvailable: true,
+          networks: (networks || []).map(network => ({
+            id: network.network_id,
+            name: network.name,
+            available: true,
+            minimumAmount: Math.max(50, Number(network.minimum_amount_usdt)),
+            maximumAmount: 100000,
+            networkFee: 1,
+            platformFee: 0
+          }))
+        };
+        document.getElementById('withdraw-balance').textContent = `${withdrawalConfiguration.availableBalance.toFixed(6)} USDT`;
         const networkSelect = document.getElementById('withdraw-network');
         Array.from(networkSelect.options).forEach(option => {
           if (!option.value) return;
-          const network = data.networks?.find(item => item.id === option.value);
+          const network = withdrawalConfiguration.networks.find(item => item.id === option.value);
           option.disabled = network?.available !== true;
           if (network?.available !== true) option.textContent += ' — unavailable';
         });
-        document.getElementById('withdraw-history-status').textContent = data.historyAvailable
-          ? 'Authenticated withdrawal history loaded.'
-          : 'Withdrawal history unavailable because secure account storage is not configured.';
+        document.getElementById('withdraw-history-status').textContent = 'Authenticated withdrawal history loaded.';
+        await loadWithdrawalHistory();
       } catch (error) {
-        document.getElementById('withdraw-history-status').textContent = 'Withdrawal history unavailable because the server configuration could not be loaded.';
+        document.getElementById('withdraw-history-status').textContent = `Withdrawal services unavailable: ${error.message}`;
       }
       updateWithdrawalEstimate();
+    }
+
+    async function loadWithdrawalHistory() {
+      const body = document.getElementById('withdraw-history-body');
+      const status = document.getElementById('withdraw-history-status');
+      if (!body || !status || !supabaseClient || !currentSupabaseUser) return;
+      const { data, error } = await supabaseClient
+        .from('withdrawals')
+        .select('amount_usdt,destination_address,network_id,network_fee_usdt,platform_fee_usdt,created_at,tx_hash,status,rejection_reason')
+        .order('created_at', { ascending: false });
+      if (error) {
+        status.textContent = `Withdrawal history unavailable: ${error.message}`;
+        return;
+      }
+      body.replaceChildren();
+      if (!data.length) {
+        body.innerHTML = '<tr><td colspan="7" class="p-3 text-slate-500">No withdrawal requests yet.</td></tr>';
+        return;
+      }
+      data.forEach(item => {
+        const row = document.createElement('tr');
+        [
+          `${Number(item.amount_usdt).toFixed(6)} USDT`,
+          item.destination_address,
+          item.network_id,
+          `${Number(item.network_fee_usdt).toFixed(6)} + ${Number(item.platform_fee_usdt).toFixed(6)} USDT`,
+          new Date(item.created_at).toLocaleString(),
+          item.tx_hash || 'Pending',
+          item.rejection_reason ? `${item.status}: ${item.rejection_reason}` : item.status
+        ].forEach(value => {
+          const cell = document.createElement('td');
+          cell.className = 'p-2 break-all';
+          cell.textContent = value;
+          row.append(cell);
+        });
+        body.append(row);
+      });
     }
 
     function validateWithdrawalRequest() {
@@ -4706,7 +4761,7 @@
       const amount = Number(document.getElementById('withdraw-amount').value);
       const address = document.getElementById('withdraw-address').value.trim();
       const confirmation = document.getElementById('withdraw-confirmation');
-      confirmation.innerHTML = `<div class="rounded-lg border border-blue-500/30 bg-navy-900/80 p-3"><h3 class="text-xs font-bold text-white">Confirm Withdrawal</h3><dl class="space-y-2 mt-3 text-[9px]"><div><dt class="text-slate-400">Amount</dt><dd data-review-amount class="break-all text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Destination</dt><dd data-review-address class="break-all text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Network</dt><dd data-review-network class="text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Network fee · platform fee · net amount</dt><dd data-review-fees class="text-slate-200 mt-0.5"></dd></div></dl><p class="text-[9px] text-amber-200 mt-3">Review preview only. Email/authenticator checks, available-balance verification, and withdrawal processing are unavailable. This cannot be submitted.</p><button type="button" disabled class="mt-3 w-full cursor-not-allowed rounded-lg bg-emerald-500/40 px-3 py-2 text-[10px] font-bold text-white">Confirm Withdrawal (Unavailable)</button></div>`;
+      confirmation.innerHTML = `<div class="rounded-lg border border-blue-500/30 bg-navy-900/80 p-3"><h3 class="text-xs font-bold text-white">Confirm Withdrawal</h3><dl class="space-y-2 mt-3 text-[9px]"><div><dt class="text-slate-400">Amount</dt><dd data-review-amount class="break-all text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Destination</dt><dd data-review-address class="break-all text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Network</dt><dd data-review-network class="text-slate-200 mt-0.5"></dd></div><div><dt class="text-slate-400">Network fee · platform fee · net amount</dt><dd data-review-fees class="text-slate-200 mt-0.5"></dd></div></dl><p class="text-[9px] text-amber-200 mt-3">Submitting reserves the amount until an administrator approves, rejects, or fails the request.</p><button type="button" onclick="submitWithdrawalRequest()" class="mt-3 w-full rounded-lg bg-emerald-600 px-3 py-2 text-[10px] font-bold text-white">Confirm Withdrawal</button></div>`;
       confirmation.querySelector('[data-review-amount]').textContent = `${amount.toFixed(6)} USDT`;
       confirmation.querySelector('[data-review-address]').textContent = address;
       confirmation.querySelector('[data-review-network]').textContent = network.name;
@@ -4714,6 +4769,29 @@
       confirmation.classList.remove('hidden');
       confirmation.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       lucide.createIcons();
+    }
+
+    async function submitWithdrawalRequest() {
+      const status = document.getElementById('withdraw-validation');
+      const message = validateWithdrawalRequest();
+      if (message) {
+        status.textContent = message;
+        return;
+      }
+      try {
+        const client = await initializeSupabase();
+        const { error } = await client.rpc('submit_withdrawal', {
+          p_network_id: document.getElementById('withdraw-network').value,
+          p_destination_address: document.getElementById('withdraw-address').value.trim(),
+          p_amount_usdt: Number(document.getElementById('withdraw-amount').value)
+        });
+        if (error) throw error;
+        status.textContent = 'Withdrawal request submitted and pending administrator approval.';
+        document.getElementById('withdraw-confirmation').classList.add('hidden');
+        await loadWithdrawalConfiguration();
+      } catch (error) {
+        status.textContent = `Withdrawal request failed: ${error.message}`;
+      }
     }
 
     function renderStakingWorkspacePage() {
@@ -4886,6 +4964,19 @@
     let arbitragePlanStatusTimer = null;
     let arbitragePlanError = '';
     let arbitragePlanRecords = [];
+    let tradingControls = null;
+
+    async function loadTradeControls() {
+      const client = await initializeSupabase();
+      if (!client) return;
+      const { data, error } = await client
+        .from('trade_controls')
+        .select('trading_enabled,max_trade_amount_usdt')
+        .eq('id', 1)
+        .single();
+      if (error) throw error;
+      tradingControls = data;
+    }
 
     function formatArbitragePreviewMoney(value) {
       return `${new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)} USDT`;
@@ -4939,6 +5030,14 @@
       }
       if (!currentSupabaseUser) {
         if (status) status.textContent = 'Sign in before saving a plan countdown.';
+        return;
+      }
+      if (tradingControls?.trading_enabled === false) {
+        if (status) status.textContent = 'New trades are currently disabled by an administrator.';
+        return;
+      }
+      if (tradingControls && amount > Number(tradingControls.max_trade_amount_usdt)) {
+        if (status) status.textContent = `The administrator trade limit is ${formatArbitragePreviewMoney(tradingControls.max_trade_amount_usdt)}.`;
         return;
       }
 
