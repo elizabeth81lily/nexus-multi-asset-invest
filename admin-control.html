@@ -7,7 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="api-config.js"></script>
-  <script src="admin-api.js"></script>
   <script>tailwind.config={darkMode:'class',theme:{extend:{colors:{navy:{950:'#050914',900:'#070c1e',800:'#0c152d'},accent:{cyan:'#00d2ff'}}}}};</script>
 </head>
 <body class="min-h-screen bg-navy-950 text-slate-100">
@@ -71,13 +70,71 @@ const networkStatus=document.getElementById('network-status');
 const saveTrade=document.getElementById('save-trade');
 const refresh=document.getElementById('refresh');
 const logout=document.getElementById('logout');
-let token='';
 const escapeHtml=value=>{const n=document.createElement('div');n.textContent=value??'';return n.innerHTML};
 const date=value=>value?new Date(value).toLocaleString():'-';
 const customer=item=>`${escapeHtml(item.profile?.full_name||'Customer')}<br><span class="text-slate-500">${escapeHtml(item.user_id)}</span>`;
 const button=(label,className,handler)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=`rounded px-2 py-1.5 text-[11px] font-semibold ${className}`;b.onclick=handler;return b};
-async function api(path,options={}){return window.NexusAdminApi.request(path,{...options,accessToken:token})}
 async function getToken(){const {data,error}=await client.auth.getSession();if(error)throw error;if(!data.session?.access_token){location.replace('auth.html?mode=login');throw new Error('Sign in with the administrator account.')}return data.session.access_token}
+async function api(path,options={}) {
+  if(path === '/api/admin/session') return {isAdmin:true};
+  if(path === '/api/admin/overview') {
+    const [deposits,withdrawals,tickets,profiles,accounts,controls,networks]=await Promise.all([
+      client.from('deposit_proofs').select('*').order('created_at',{ascending:true}),
+      client.from('withdrawals').select('*').order('created_at',{ascending:true}),
+      client.from('support_tickets').select('*').order('created_at',{ascending:true}),
+      client.from('profiles').select('id,full_name,kyc_status'),
+      client.from('accounts').select('user_id,balance_usdt'),
+      client.from('trade_controls').select('*').eq('id',1),
+      client.from('deposit_networks').select('*').order('network_id')
+    ]);
+    const errors=[deposits,withdrawals,tickets,profiles,accounts,controls,networks].map(result=>result.error).find(Boolean);
+    if(errors) throw errors;
+    const profileById=new Map(profiles.data.map(item=>[item.id,item]));
+    return {
+      deposits:deposits.data.map(item=>({...item,profile:profileById.get(item.user_id)||null})),
+      withdrawals:withdrawals.data.map(item=>({...item,profile:profileById.get(item.user_id)||null})),
+      tickets:tickets.data.map(item=>({...item,profile:profileById.get(item.user_id)||null})),
+      accounts:accounts.data,
+      tradeControls:controls.data[0]||null,
+      networks:networks.data
+    };
+  }
+  if(path.startsWith('/api/admin/deposits/')) {
+    const {data,error}=await client.rpc('review_deposit_proof',{
+      p_deposit_proof_id:path.split('/').pop(),p_decision:options.body.decision,p_rejection_reason:options.body.reason||null
+    });
+    if(error)throw error;return data;
+  }
+  if(path.startsWith('/api/admin/withdrawals/')) {
+    const {data,error}=await client.rpc('review_withdrawal',{
+      p_withdrawal_id:path.split('/').pop(),p_decision:options.body.decision,p_tx_hash:options.body.txHash||null,p_rejection_reason:options.body.reason||null
+    });
+    if(error)throw error;return data;
+  }
+  if(path.startsWith('/api/admin/support/')) {
+    const {data,error}=await client.rpc('respond_to_support_ticket',{
+      p_ticket_id:path.split('/').pop(),p_status:options.body.status,p_response:options.body.reply
+    });
+    if(error)throw error;return data;
+  }
+  if(path === '/api/admin/trade-controls') {
+    const {data,error}=await client.rpc('update_trade_controls',{
+      p_trading_enabled:options.body.enabled,p_max_trade_amount_usdt:Number(options.body.maximum)
+    });
+    if(error)throw error;return data;
+  }
+  if(path.startsWith('/api/admin/networks/')) {
+    const {data,error}=await client.from('deposit_networks').update({
+      deposit_address:options.body.address||null,
+      minimum_amount_usdt:Number(options.body.minimum),
+      enabled:options.body.enabled,
+      verified_at:options.body.enabled?new Date().toISOString():null,
+      updated_at:new Date().toISOString()
+    }).eq('network_id',decodeURIComponent(path.split('/').pop())).select();
+    if(error)throw error;return {network:data?.[0]||null};
+  }
+  throw new Error('Unsupported admin operation.');
+}
 function renderDeposits(items){const pending=items.filter(x=>x.status==='PENDING');depositCount.textContent=pending.length;depositStatus.textContent=`${pending.length} pending`;depositRows.replaceChildren();if(!pending.length){depositRows.innerHTML='<tr><td colspan="6" class="p-4 text-slate-500">No pending deposits.</td></tr>';return}pending.forEach(x=>{const r=document.createElement('tr');r.innerHTML=`<td class="p-3">${customer(x)}</td><td class="p-3 font-semibold">${Number(x.amount_usdt).toFixed(6)} USDT</td><td class="p-3">${escapeHtml(x.network_id)}</td><td class="max-w-72 break-all p-3">${escapeHtml(x.tx_id)}</td><td class="p-3">${date(x.created_at)}</td>`;const c=document.createElement('td');c.className='p-3';c.append(button('Approve','bg-emerald-700',()=>decideDeposit(x.id,'APPROVED')),button('Reject','ml-2 bg-rose-800',()=>decideDeposit(x.id,'REJECTED')));r.append(c);depositRows.append(r)})}
 async function decideDeposit(id,decision){let reason='';if(decision==='REJECTED'){reason=prompt('Reason for rejecting this deposit:')||'';if(!reason.trim())return}else if(!confirm('Approve only after independent on-chain verification. Continue?'))return;try{await api(`/api/admin/deposits/${encodeURIComponent(id)}`,{method:'PATCH',body:{decision,reason}});await load()}catch(e){depositStatus.textContent=e.message}}
 function renderWithdrawals(items){const pending=items.filter(x=>['PENDING','APPROVED','PROCESSING'].includes(x.status));withdrawalCount.textContent=pending.length;withdrawalStatus.textContent=`${pending.length} active`;withdrawalRows.replaceChildren();if(!pending.length){withdrawalRows.innerHTML='<tr><td colspan="6" class="p-4 text-slate-500">No active withdrawals.</td></tr>';return}pending.forEach(x=>{const r=document.createElement('tr');r.innerHTML=`<td class="p-3">${customer(x)}</td><td class="p-3 font-semibold">${Number(x.amount_usdt).toFixed(6)} USDT</td><td class="max-w-72 break-all p-3">${escapeHtml(x.destination_address)}</td><td class="p-3">${escapeHtml(x.network_id)}</td><td class="p-3">${escapeHtml(x.status)}</td>`;const c=document.createElement('td');c.className='p-3';if(x.status==='PENDING')c.append(button('Approve','bg-blue-700',()=>decideWithdrawal(x.id,'APPROVED')),button('Reject','ml-2 bg-rose-800',()=>decideWithdrawal(x.id,'REJECTED')));else c.append(button('Completed','bg-emerald-700',()=>decideWithdrawal(x.id,'COMPLETED')),button('Failed','ml-2 bg-rose-800',()=>decideWithdrawal(x.id,'FAILED')));r.append(c);withdrawalRows.append(r)})}
@@ -87,7 +144,7 @@ function renderNetworks(items){networkList.replaceChildren();items.forEach(x=>{c
 async function load(){const data=await api('/api/admin/overview');renderDeposits(data.deposits);renderWithdrawals(data.withdrawals);renderSupport(data.tickets);renderNetworks(data.networks);tradingEnabled.checked=data.tradeControls?.trading_enabled!==false;tradeLimit.value=data.tradeControls?.max_trade_amount_usdt||100000;tradeStatus.textContent=data.tradeControls?.trading_enabled===false?'Disabled':'Enabled';sessionStatus.textContent='Administrator session verified'}
 saveTrade.onclick=async()=>{try{await api('/api/admin/trade-controls',{method:'PATCH',body:{enabled:tradingEnabled.checked,maximum:tradeLimit.value}});tradeStatusText.textContent='Trade controls saved.';await load()}catch(e){tradeStatusText.textContent=e.message}};
 refresh.onclick=load;logout.onclick=async()=>{await client.auth.signOut();location.replace('auth.html?mode=login')};
-(async()=>{try{token=await getToken();await api('/api/admin/session');await load()}catch(e){sessionStatus.textContent=e.message}})();
+(async()=>{try{await getToken();const {data}=await client.auth.getUser();if(data.user?.app_metadata?.role!=='admin')throw new Error('Administrator access is required.');await api('/api/admin/session');await load()}catch(e){sessionStatus.textContent=e.message}})();
 </script>
 </body>
 </html>
