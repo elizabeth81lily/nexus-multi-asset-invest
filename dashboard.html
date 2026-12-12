@@ -3888,18 +3888,17 @@
       if (!supabaseClient || !currentSupabaseUser) return;
 
       try {
-        const { data, error } = await supabaseClient.auth.getSession();
+        const { data, error } = await supabaseClient
+          .from('profiles')
+          .select('full_name, kyc_status')
+          .eq('id', currentSupabaseUser.id)
+          .maybeSingle();
         if (error) throw error;
-        if (!data.session?.access_token || data.session.user.id !== currentSupabaseUser.id) {
-          throw new Error('Your active session is unavailable. Sign in again.');
-        }
-        const { profile } = await window.NexusKycApi.request('/api/profile', {
-          accessToken: data.session.access_token
-        });
-        currentSupabaseProfile = profile;
+        if (!data?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
+        currentSupabaseProfile = data;
         updateDashboardUserDisplay();
-        updateDashboardKycBadge(profile?.kyc_status);
-        if (profile?.kyc_status === 'not_submitted' || profile?.kyc_status === 'rejected') {
+        updateDashboardKycBadge(data.kyc_status);
+        if (data.kyc_status === 'not_submitted' || data.kyc_status === 'rejected') {
           redirectToLanding('kyc_required');
         }
       } catch (error) {

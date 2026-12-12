@@ -311,16 +311,14 @@
 
     async function getUserKycProfile(client, user) {
       if (!user?.id) throw new Error('Your authenticated account could not be identified.');
-      const { data, error } = await client.auth.getSession();
+      const { data, error } = await client
+        .from('profiles')
+        .select('full_name, kyc_status')
+        .eq('id', user.id)
+        .maybeSingle();
       if (error) throw error;
-      if (!data.session?.access_token || data.session.user.id !== user.id) {
-        throw new Error('Your active session is unavailable. Sign in again.');
-      }
-      const { profile } = await window.NexusKycApi.request('/api/profile', {
-        accessToken: data.session.access_token
-      });
-      if (!profile?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
-      return profile;
+      if (!data?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
+      return data;
     }
 
     async function routeAuthenticatedUser(client, user) {
