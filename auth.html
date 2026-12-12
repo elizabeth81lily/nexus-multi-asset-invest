@@ -8,6 +8,8 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api-config.js"></script>
+  <script src="kyc-api.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -241,12 +243,14 @@
       authStatus.textContent = message;
     }
 
-    function showKycStep(user) {
+    function showKycStep(user, profile) {
       activeKycUser = user;
       document.getElementById('account-access-options').classList.add('hidden');
       document.getElementById('forgot-password').classList.add('hidden');
       document.getElementById('kyc-upload-form').classList.remove('hidden');
-      setAuthStatus('Complete identity verification to continue.');
+      setAuthStatus(profile.kyc_status === 'rejected'
+        ? `Your previous application was rejected${profile.rejection_reason ? `: ${profile.rejection_reason}` : ''}. Upload corrected documents to resubmit.`
+        : 'Complete identity verification to continue.');
     }
 
     function updateKycBackField() {
@@ -305,16 +309,18 @@
       return supabaseClient;
     }
 
-    async function getUserKycStatus(client, user) {
+    async function getUserKycProfile(client, user) {
       if (!user?.id) throw new Error('Your authenticated account could not be identified.');
-      const { data, error } = await client
-        .from('profiles')
-        .select('kyc_status')
-        .eq('id', user.id)
-        .maybeSingle();
+      const { data, error } = await client.auth.getSession();
       if (error) throw error;
-      if (!data?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
-      return data.kyc_status;
+      if (!data.session?.access_token || data.session.user.id !== user.id) {
+        throw new Error('Your active session is unavailable. Sign in again.');
+      }
+      const { profile } = await window.NexusKycApi.request('/api/profile', {
+        accessToken: data.session.access_token
+      });
+      if (!profile?.kyc_status) throw new Error('Your KYC status is unavailable. Please try again or contact support.');
+      return profile;
     }
 
     async function routeAuthenticatedUser(client, user) {
@@ -322,9 +328,9 @@
         window.location.replace('admin.html');
         return;
       }
-      const kycStatus = await getUserKycStatus(client, user);
-      if (kycStatus === 'not_submitted') {
-        showKycStep(user);
+      const profile = await getUserKycProfile(client, user);
+      if (profile.kyc_status === 'not_submitted' || profile.kyc_status === 'rejected') {
+        showKycStep(user, profile);
         return;
       }
       window.location.replace('dashboard.html');
@@ -441,13 +447,21 @@
         }
 
         setAuthStatus('Submitting your documents for review…');
-        const { error: submissionError } = await client.rpc('submit_kyc_verification', {
-          p_document_type: documentType,
-          p_front_path: paths.front,
-          p_back_path: paths.back,
-          p_selfie_path: paths.selfie
+        const { data: currentSession, error: currentSessionError } = await client.auth.getSession();
+        if (currentSessionError) throw currentSessionError;
+        if (!currentSession.session?.access_token || currentSession.session.user.id !== user.id) {
+          throw new Error('Your active session is unavailable. Sign in again before submitting documents.');
+        }
+        await window.NexusKycApi.request('/api/kyc', {
+          method: 'POST',
+          accessToken: currentSession.session.access_token,
+          body: {
+            documentType,
+            frontPath: paths.front,
+            backPath: paths.back,
+            selfiePath: paths.selfie
+          }
         });
-        if (submissionError) throw submissionError;
         window.location.replace('dashboard.html');
       } catch (error) {
         if (uploadedPaths.length) {

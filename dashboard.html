@@ -8,6 +8,8 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="api-config.js"></script>
+  <script src="kyc-api.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -3885,23 +3887,27 @@
       updateDashboardUserDisplay();
       if (!supabaseClient || !currentSupabaseUser) return;
 
-      const { data, error } = await supabaseClient
-        .from('profiles')
-        .select('full_name, kyc_status')
-        .eq('id', currentSupabaseUser.id)
-        .maybeSingle();
-      if (error) {
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (!data.session?.access_token || data.session.user.id !== currentSupabaseUser.id) {
+          throw new Error('Your active session is unavailable. Sign in again.');
+        }
+        const { profile } = await window.NexusKycApi.request('/api/profile', {
+          accessToken: data.session.access_token
+        });
+        currentSupabaseProfile = profile;
+        updateDashboardUserDisplay();
+        updateDashboardKycBadge(profile?.kyc_status);
+        if (profile?.kyc_status === 'not_submitted' || profile?.kyc_status === 'rejected') {
+          redirectToLanding('kyc_required');
+        }
+      } catch (error) {
         console.error('Unable to load the signed-in user profile.', error);
         currentSupabaseProfile = null;
         updateDashboardUserDisplay();
         updateDashboardKycBadge(null);
-        return;
       }
-
-      currentSupabaseProfile = data;
-      updateDashboardUserDisplay();
-      updateDashboardKycBadge(data?.kyc_status);
-      if (data?.kyc_status === 'not_submitted') redirectToLanding('kyc_required');
     }
 
     window.setInterval(() => {
